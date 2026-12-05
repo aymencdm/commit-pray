@@ -7,6 +7,7 @@ into `main` on the `aymencdm/commit-pray` repository.
 |---|---|---|---|---|---|
 | 1 | Feat/teal theme and logo | `feat/teal-theme-and-logo` → `main` | MERGED | 2026-12-05 12:53 | [PR #1](https://github.com/aymencdm/commit-pray/pull/1) |
 | 2 | Make top navigation links colored buttons | `feat/colored-nav-buttons` → `main` | MERGED | 2026-12-05 13:19 | [PR #2](https://github.com/aymencdm/commit-pray/pull/2) |
+| 3 | Add type-colored cards, animated match ring and page motion | `feat/visual-polish` → `main` | MERGED | 2026-12-05 13:40 | [PR #3](https://github.com/aymencdm/commit-pray/pull/3) |
 
 ## PR #1 — Feat/teal theme and logo
 
@@ -43,8 +44,29 @@ into `main` on the `aymencdm/commit-pray` repository.
 - **Summary:** Browse uses teal, My Projects sky, Profile violet, and the admin-only Admin link
   amber. Active links use a solid gradient with a glow.
 
+## PR #3 — Add type-colored cards, animated match ring and page motion
+
+- **Author:** `chrollo12Dz`
+- **State:** Merged
+- **Base:** `main`
+- **Merge commit:** `dc3ae01`
+- **Commit:** `d1bacc7` — Add type-colored cards, animated match ring and page motion
+- **Files changed:**
+  - `teammate-matcher/frontend/src/App.tsx`
+  - `teammate-matcher/frontend/src/components/MatchBreakdownPanel.tsx`
+  - `teammate-matcher/frontend/src/components/ProjectCardItem.tsx`
+  - `teammate-matcher/frontend/src/components/ScoreRing.tsx`
+  - `teammate-matcher/frontend/src/lib/format.ts`
+  - `teammate-matcher/frontend/tailwind.config.js`
+- **Description:**
+  > Project cards get a gradient strip and label color per project type. New ScoreRing component
+  > animates the match score on browse cards and the match panel. Cards lift on hover and pages
+  > fade in, both disabled for reduced-motion users.
+- **Summary:** Added project-type color treatments, an animated `ScoreRing`, hover lift on cards,
+  and page fade-in motion with `prefers-reduced-motion` support.
+
 ## Integration status
 
-Both PRs are included in the current `main` branch. PR #1 was merged first; PR #2 was merged after
-the admin-panel work and rebased on top of it, so the admin-only **Admin** navigation link is
-preserved and uses the new amber colored-button style.
+All three PRs are included in the current `main` branch. PR #1 was merged first; PR #2 was merged
+after the admin-panel work and rebased on top of it, so the admin-only **Admin** navigation link is
+preserved and uses the new amber colored-button style. PR #3 adds the visual polish on top.

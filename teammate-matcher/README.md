@@ -190,6 +190,7 @@ teammate-matcher/
 |---|---|---|---|---|
 | 1 | Feat/teal theme and logo | `chrollo12Dz` | Merged | [PR #1](https://github.com/aymencdm/commit-pray/pull/1) |
 | 2 | Make top navigation links colored buttons | `chrollo12Dz` | Merged | [PR #2](https://github.com/aymencdm/commit-pray/pull/2) |
+| 3 | Add type-colored cards, animated match ring and page motion | `chrollo12Dz` | Merged | [PR #3](https://github.com/aymencdm/commit-pray/pull/3) |
 
 Details: [docs/PULL_REQUESTS.md](docs/PULL_REQUESTS.md).
 
