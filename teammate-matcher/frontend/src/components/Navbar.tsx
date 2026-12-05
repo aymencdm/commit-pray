@@ -4,10 +4,33 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { initials } from "../lib/format";
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? "bg-brand-100 text-brand-700" : "text-slate-600 hover:bg-brand-50 hover:text-brand-700"
-  }`;
+// Each nav button has its own color: soft tint when idle, solid gradient when active.
+// (Full class names are written out so Tailwind can detect them.)
+const NAV_COLORS = {
+  teal: {
+    idle: "bg-teal-50 text-teal-700 ring-teal-200 hover:bg-teal-100",
+    active: "bg-gradient-to-r from-teal-600 to-emerald-500 text-white ring-transparent shadow-md shadow-teal-600/30",
+  },
+  sky: {
+    idle: "bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100",
+    active: "bg-gradient-to-r from-sky-600 to-cyan-500 text-white ring-transparent shadow-md shadow-sky-600/30",
+  },
+  violet: {
+    idle: "bg-violet-50 text-violet-700 ring-violet-200 hover:bg-violet-100",
+    active: "bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white ring-transparent shadow-md shadow-violet-600/30",
+  },
+  amber: {
+    idle: "bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100",
+    active: "bg-gradient-to-r from-amber-500 to-orange-500 text-white ring-transparent shadow-md shadow-amber-500/30",
+  },
+} as const;
+
+const navLinkClass =
+  (color: keyof typeof NAV_COLORS) =>
+  ({ isActive }: { isActive: boolean }) =>
+    `rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-inset transition duration-150 ${
+      isActive ? NAV_COLORS[color].active : NAV_COLORS[color].idle
+    }`;
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -46,17 +69,17 @@ export default function Navbar() {
         {user ? (
           <>
             <nav className="ml-2 hidden items-center gap-1 md:flex" aria-label="Main navigation">
-              <NavLink to="/projects" className={navLinkClass}>
+              <NavLink to="/projects" className={navLinkClass("teal")}>
                 Browse
               </NavLink>
-              <NavLink to="/my" className={navLinkClass}>
+              <NavLink to="/my" className={navLinkClass("sky")}>
                 My Projects
               </NavLink>
-              <NavLink to="/profile" className={navLinkClass}>
+              <NavLink to="/profile" className={navLinkClass("violet")}>
                 Profile
               </NavLink>
               {user.role === "admin" ? (
-                <NavLink to="/admin" className={navLinkClass}>
+                <NavLink to="/admin" className={navLinkClass("amber")}>
                   Admin
                 </NavLink>
               ) : null}
@@ -127,17 +150,17 @@ export default function Navbar() {
             />
           </form>
           <div className="flex flex-col gap-1">
-            <NavLink to="/projects" className={navLinkClass}>
+            <NavLink to="/projects" className={navLinkClass("teal")}>
               Browse
             </NavLink>
-            <NavLink to="/my" className={navLinkClass}>
+            <NavLink to="/my" className={navLinkClass("sky")}>
               My Projects
             </NavLink>
-            <NavLink to="/profile" className={navLinkClass}>
+            <NavLink to="/profile" className={navLinkClass("violet")}>
               Profile
             </NavLink>
             {user.role === "admin" ? (
-              <NavLink to="/admin" className={navLinkClass}>
+              <NavLink to="/admin" className={navLinkClass("amber")}>
                 Admin
               </NavLink>
             ) : null}
