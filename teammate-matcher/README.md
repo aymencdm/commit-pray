@@ -17,6 +17,10 @@ is still missing.
 - Explainable match scores for browse cards, role slots, and applications.
 - Team gap analysis: missing role categories and uncovered skills.
 - Apply / withdraw / accept / decline, including automatic decline of competing applicants.
+- Admin panel: create admins, inspect users and their managed/involved projects, archive, restore,
+  or delete users.
+- Admin-managed skill categories and subskills; students can select categories or individual
+  subskills, and matching expands categories to all their subskills.
 - Responsive UI with loading, empty, and error states, plus toast feedback.
 
 ## Quick start (Docker)
@@ -37,13 +41,15 @@ docker compose down -v
 
 ## Demo accounts
 
-All seeded accounts use the password `demo1234`. You can log in with either the username or the email.
+All student accounts use the password `demo1234`; the admin account uses `admin1234`. You can log
+in with either the username or the email.
 
 | Username | Email | Purpose |
 |---|---|---|
 | `demo` | `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
 | `aisha` | `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
 | `lina` | `lina@otc.dev` | Filled profile with design + frontend skills (useful for match screenshots). |
+| `admin` | `admin@otc.dev` | **Admin** (password `admin1234`): users and skill taxonomy. |
 | `omar`, `rania`, ... | `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
 
 ## Screens
@@ -59,6 +65,10 @@ All seeded accounts use the password `demo1234`. You can log in with either the 
 | My Projects & Applications | Mobile |
 |---|---|
 | ![My projects](docs/screenshots/05-my-projects.png) | ![Mobile](docs/screenshots/06-mobile-browse.png) |
+
+| Admin panel |
+|---|
+| ![Admin panel](docs/screenshots/08-admin.png) |
 
 ## Development with hot reload
 
@@ -91,7 +101,7 @@ npm run dev
 
 ## Tests and smoke checks
 
-Backend tests (71 tests):
+Backend tests (80 tests):
 
 ```bash
 docker compose exec backend pytest -q
@@ -127,14 +137,17 @@ current member covers.
 All routes are under `/api`. The full contract is browsable at `/api/docs`. Highlights:
 
 - `POST /api/auth/signup`, `/login`, `/guest`, `GET /auth/me`
-- `GET/PUT /api/users/me`, `PUT /api/users/me/skills`
-- `GET/POST /api/skills`
+- `GET/PUT /api/users/me`, `PUT /api/users/me/skills`, `PUT /api/users/me/skill-categories`
+- `GET/POST /api/skills`, `GET /api/skill-categories`
 - `GET/POST /api/projects`, `GET /api/projects/mine`, `GET/PUT/DELETE /api/projects/{id}`
 - `POST /api/projects/{id}/roles`, `PUT /api/roles/{id}`
 - `POST /api/roles/{id}/apply`, `GET /api/roles/{id}/match`
 - `GET /api/applications/mine`, `DELETE /api/applications/{id}`
 - `GET /api/projects/{id}/applications`, `POST /api/applications/{id}/accept|decline`
 - `GET /api/matches/recommended`
+- `GET /api/admin/users`, `GET /api/admin/users/{id}`, `POST /api/admin/admins`
+- `POST /api/admin/users/{id}/archive|restore`, `DELETE /api/admin/users/{id}`
+- Admin category/subskill CRUD under `/api/admin/skill-categories` and `/api/admin/skills`
 
 ## Project structure
 
@@ -144,7 +157,7 @@ teammate-matcher/
 │   ├── main.py, config.py, db.py, models.py, schemas.py, security.py
 │   ├── matching.py          # pure matching + gap analysis
 │   ├── routers/             # auth, users, skills, projects, roles, applications, matches
-│   └── seed.py              # 20 skills, 10 students, 15 projects, 17 applications
+│   └── seed.py              # 20 skills in 9 categories, 11 users, 15 projects, 17 applications
 ├── backend/tests/           # pytest + TestClient, temporary SQLite
 ├── frontend/src/
 │   ├── api/                 # typed fetch client + endpoint functions
@@ -162,6 +175,8 @@ teammate-matcher/
 - HS256 JWT with 60-minute expiry; `sub` is the user UUID.
 - Pydantic input schemas use `extra="forbid"`; ownership and status fields are never client-settable.
 - Owner-only routes check `project.owner_id`; other users' applications return 404.
+- Admin routes require the `admin` role; archived accounts are blocked from login and requests.
+  Admins cannot archive or delete themselves, and the last admin is protected.
 - URLs are restricted to `http(s)`; all user text is rendered as text.
 - nginx sends `nosniff`, `DENY`, `no-referrer`, and a strict CSP (Swagger's docs route has a
   docs-only relaxation).

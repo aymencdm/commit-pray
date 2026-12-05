@@ -16,6 +16,11 @@ class AvailabilityStatus(str, Enum):
     not_available = "not_available"
 
 
+class UserRole(str, Enum):
+    student = "student"
+    admin = "admin"
+
+
 class RoleCategory(str, Enum):
     backend = "backend"
     frontend = "frontend"

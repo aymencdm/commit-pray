@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import AdminRoute from "./components/AdminRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Admin from "./pages/Admin";
 import Browse from "./pages/Browse";
 import Landing from "./pages/Landing";
 import MyProjects from "./pages/MyProjects";
@@ -21,6 +23,9 @@ export default function App() {
             <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/my" element={<MyProjects />} />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>

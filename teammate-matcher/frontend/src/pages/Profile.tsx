@@ -26,11 +26,16 @@ export default function Profile() {
   const [portfolio, setPortfolio] = useState("");
   const [github, setGithub] = useState("");
   const [selectedSkillIds, setSelectedSkillIds] = useState<number[]>([]);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
   const skillsQuery = useQuery({
     queryKey: ["skills"],
     queryFn: () => api.listSkills(),
+  });
+  const categoriesQuery = useQuery({
+    queryKey: ["skill-categories"],
+    queryFn: () => api.listSkillCategories(),
   });
 
   useEffect(() => {
@@ -43,6 +48,7 @@ export default function Profile() {
     setPortfolio(user.portfolio_url ?? "");
     setGithub(user.github_url ?? "");
     setSelectedSkillIds(user.skills.map((skill) => skill.id));
+    setSelectedCategoryIds(user.skill_categories.map((category) => category.id));
   }, [user]);
 
   const saveMutation = useMutation({
@@ -56,7 +62,8 @@ export default function Profile() {
         portfolio_url: portfolio.trim() || null,
         github_url: github.trim() || null,
       });
-      return api.replaceSkills(selectedSkillIds);
+      await api.replaceSkills(selectedSkillIds);
+      return api.replaceSkillCategories(selectedCategoryIds);
     },
     onSuccess: async () => {
       await refreshUser();
@@ -78,6 +85,14 @@ export default function Profile() {
   function toggleMotivation(type: ProjectType) {
     setMotivations((current) =>
       current.includes(type) ? current.filter((item) => item !== type) : [...current, type],
+    );
+  }
+
+  function toggleCategory(categoryId: number) {
+    setSelectedCategoryIds((current) =>
+      current.includes(categoryId)
+        ? current.filter((id) => id !== categoryId)
+        : [...current, categoryId],
     );
   }
 
@@ -179,9 +194,48 @@ export default function Profile() {
         </section>
 
         <section className="card space-y-4 p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Skills</h2>
+          <h2 className="text-lg font-semibold text-slate-900">Skill categories</h2>
           <p className="text-sm text-slate-600">
-            Skills are matched against each role slot's required skills.
+            Select categories created by an admin. A category covers all of its subskills when
+            matching against role requirements.
+          </p>
+          {categoriesQuery.isLoading ? (
+            <p className="text-sm text-slate-500">Loading categories…</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(categoriesQuery.data ?? []).map((category) => {
+                const active = selectedCategoryIds.includes(category.id);
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleCategory(category.id)}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      active
+                        ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold text-slate-900">
+                      {category.name}
+                    </span>
+                    <span className="mt-1 block text-xs text-slate-500">
+                      {category.skills.length > 0
+                        ? category.skills.map((skill) => skill.name).join(", ")
+                        : "No subskills yet"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="card space-y-4 p-6">
+          <h2 className="text-lg font-semibold text-slate-900">Specific skills</h2>
+          <p className="text-sm text-slate-600">
+            Add individual subskills, including new ones created by an admin.
           </p>
           <SkillSelector
             skills={skillsQuery.data ?? []}

@@ -90,6 +90,11 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         )
 
     assert user is not None
+    if user.is_archived:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is archived",
+        )
     return _token_response(user, settings)
 
 

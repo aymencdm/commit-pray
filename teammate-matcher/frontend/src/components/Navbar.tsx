@@ -55,6 +55,11 @@ export default function Navbar() {
               <NavLink to="/profile" className={navLinkClass}>
                 Profile
               </NavLink>
+              {user.role === "admin" ? (
+                <NavLink to="/admin" className={navLinkClass}>
+                  Admin
+                </NavLink>
+              ) : null}
             </nav>
 
             <form onSubmit={submitSearch} className="ml-auto hidden max-w-xs flex-1 sm:block" role="search">
@@ -131,6 +136,11 @@ export default function Navbar() {
             <NavLink to="/profile" className={navLinkClass}>
               Profile
             </NavLink>
+            {user.role === "admin" ? (
+              <NavLink to="/admin" className={navLinkClass}>
+                Admin
+              </NavLink>
+            ) : null}
             <Link to="/projects/new" className="rounded-lg px-3 py-2 text-sm font-medium text-brand-700">
               + Post Project
             </Link>

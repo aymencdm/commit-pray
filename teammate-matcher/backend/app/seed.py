@@ -22,8 +22,18 @@ from .enums import (
     ProjectType,
     RoleCategory,
     SlotStatus,
+    UserRole,
 )
-from .models import Application, Project, ProjectMember, RoleSlot, Skill, User
+from .matching import user_effective_skills
+from .models import (
+    Application,
+    Project,
+    ProjectMember,
+    RoleSlot,
+    Skill,
+    SkillCategory,
+    User,
+)
 from .security import hash_password
 
 GUEST_EMAIL = "demo@otc.dev"
@@ -37,27 +47,16 @@ def _uid(number: int) -> uuid.UUID:
 
 DEMO_USER_ID = _uid(1)
 
-SKILL_NAMES = [
-    "Python",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Node.js",
-    "FastAPI",
-    "SQL",
-    "PostgreSQL",
-    "Figma",
-    "UI/UX Design",
-    "Machine Learning",
-    "PyTorch",
-    "Data Analysis",
-    "Flutter",
-    "Swift",
-    "Kotlin",
-    "Docker",
-    "Git",
-    "Product Management",
-    "Technical Writing",
+SKILL_CATEGORIES = [
+    ("Programming Languages", ["Python", "JavaScript", "TypeScript", "SQL"]),
+    ("Frontend", ["React"]),
+    ("Backend", ["Node.js", "FastAPI", "PostgreSQL"]),
+    ("Data & AI", ["Machine Learning", "PyTorch", "Data Analysis"]),
+    ("Design", ["Figma", "UI/UX Design"]),
+    ("Mobile", ["Flutter", "Swift", "Kotlin"]),
+    ("Tools & DevOps", ["Docker", "Git"]),
+    ("Product & Writing", ["Product Management", "Technical Writing"]),
+    ("Other", []),
 ]
 
 USERS = [
@@ -79,6 +78,7 @@ USERS = [
         "id": _uid(2),
         "email": "lead@otc.dev",
         "username": "aisha",
+        "categories": ["Product & Writing"],
         "name": "Aisha Rahman",
         "major": "Software Engineering",
         "is_guest": False,
@@ -92,6 +92,7 @@ USERS = [
         "id": _uid(3),
         "email": "omar@otc.dev",
         "username": "omar",
+        "categories": ["Data & AI"],
         "name": "Omar Haddad",
         "major": "Computer Science",
         "is_guest": False,
@@ -105,6 +106,7 @@ USERS = [
         "id": _uid(4),
         "email": "lina@otc.dev",
         "username": "lina",
+        "categories": ["Design", "Frontend"],
         "name": "Lina Farah",
         "major": "Software Engineering",
         "is_guest": False,
@@ -118,6 +120,7 @@ USERS = [
         "id": _uid(5),
         "email": "youssef@otc.dev",
         "username": "youssef",
+        "categories": ["Data & AI"],
         "name": "Youssef Mansour",
         "major": "Data Science",
         "is_guest": False,
@@ -131,6 +134,7 @@ USERS = [
         "id": _uid(6),
         "email": "sara@otc.dev",
         "username": "sara",
+        "categories": ["Design"],
         "name": "Sara Khoury",
         "major": "Interaction Design",
         "is_guest": False,
@@ -144,6 +148,7 @@ USERS = [
         "id": _uid(7),
         "email": "mehdi@otc.dev",
         "username": "mehdi",
+        "categories": ["Frontend"],
         "name": "Mehdi Nasser",
         "major": "Computer Science",
         "is_guest": False,
@@ -157,6 +162,7 @@ USERS = [
         "id": _uid(8),
         "email": "nour@otc.dev",
         "username": "nour",
+        "categories": ["Backend", "Tools & DevOps"],
         "name": "Nour Saab",
         "major": "Computer Engineering",
         "is_guest": False,
@@ -170,6 +176,7 @@ USERS = [
         "id": _uid(9),
         "email": "karim@otc.dev",
         "username": "karim",
+        "categories": ["Mobile"],
         "name": "Karim Aziz",
         "major": "Mobile Computing",
         "is_guest": False,
@@ -183,6 +190,7 @@ USERS = [
         "id": _uid(10),
         "email": "rania@otc.dev",
         "username": "rania",
+        "categories": ["Backend", "Product & Writing"],
         "name": "Rania Sleiman",
         "major": "Information Systems",
         "is_guest": False,
@@ -190,6 +198,22 @@ USERS = [
         "motivations": ["class_project", "startup"],
         "skills": ["SQL", "PostgreSQL", "Python", "FastAPI", "Product Management", "Git"],
         "status": AvailabilityStatus.open_to_offers,
+    },
+    {
+        "key": "admin",
+        "id": _uid(11),
+        "email": "admin@otc.dev",
+        "username": "admin",
+        "password": "admin1234",
+        "role": UserRole.admin,
+        "name": "System Admin",
+        "major": "Administration",
+        "is_guest": False,
+        "hours": 0,
+        "motivations": [],
+        "skills": [],
+        "categories": [],
+        "status": AvailabilityStatus.looking_for_team,
     },
 ]
 
@@ -552,7 +576,7 @@ APPLICATIONS = [
 
 def _application_breakdown(applicant: User, slot: RoleSlot, project: Project) -> tuple[int, dict]:
     required = [skill.name for skill in slot.skills]
-    user_skills = {skill.name for skill in applicant.skills}
+    user_skills = set(user_effective_skills(applicant))
     matched = [name for name in required if name in user_skills]
     missing = [name for name in required if name not in user_skills]
 
@@ -633,21 +657,44 @@ def seed_database(
         if existing_users and not reset:
             return {"seeded": False, "reason": "database not empty", "users": existing_users}
 
+        categories: dict[str, SkillCategory] = {}
+        for category_index, (category_name, _skill_names) in enumerate(
+            SKILL_CATEGORIES, start=1
+        ):
+            category = SkillCategory(id=category_index, name=category_name)
+            db.add(category)
+            categories[category_name] = category
+        db.flush()
+
         skills: dict[str, Skill] = {}
-        for index, name in enumerate(SKILL_NAMES, start=1):
-            skill = Skill(id=index, name=name, is_custom=False)
-            db.add(skill)
-            skills[name] = skill
+        skill_index = 0
+        for category_name, skill_names in SKILL_CATEGORIES:
+            for name in skill_names:
+                skill_index += 1
+                skill = Skill(
+                    id=skill_index,
+                    name=name,
+                    category_id=categories[category_name].id,
+                    is_custom=False,
+                )
+                db.add(skill)
+                skills[name] = skill
         db.flush()
 
         users: dict[str, User] = {}
-        demo_password_hash = hash_password(GUEST_PASSWORD, settings.bcrypt_rounds)
+        password_hashes: dict[str, str] = {}
         for data in USERS:
+            password = data.get("password", GUEST_PASSWORD)
+            if password not in password_hashes:
+                password_hashes[password] = hash_password(
+                    password, settings.bcrypt_rounds
+                )
             user = User(
                 id=data["id"],
                 email=data["email"],
                 username=data["username"],
-                password_hash=demo_password_hash,
+                password_hash=password_hashes[password],
+                role=data.get("role", UserRole.student),
                 name=data["name"],
                 major=data["major"],
                 is_guest=data["is_guest"],
@@ -656,6 +703,9 @@ def seed_database(
                 availability_status=data["status"],
             )
             user.skills = [skills[name] for name in data["skills"]]
+            user.skill_categories = [
+                categories[name] for name in data.get("categories", [])
+            ]
             db.add(user)
             users[data["key"]] = user
         db.flush()
@@ -732,7 +782,8 @@ def seed_database(
 
         return {
             "seeded": True,
-            "skills": len(SKILL_NAMES),
+            "skills": skill_index,
+            "skill_categories": len(SKILL_CATEGORIES),
             "users": len(USERS),
             "projects": len(PROJECTS),
             "applications": len(APPLICATIONS),

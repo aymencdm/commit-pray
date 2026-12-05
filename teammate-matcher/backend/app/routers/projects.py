@@ -14,6 +14,7 @@ from ..matching import (
     as_match_user,
     compute_gap,
     compute_match,
+    user_effective_skills,
 )
 from ..models import Application, Project, ProjectMember, RoleSlot, Skill, User
 from ..schemas import (
@@ -129,9 +130,9 @@ def _project_detail(project: Project, current_user: User, db: Session) -> Projec
 
     member_skills: list[str] = []
     for member in project.members:
-        for skill in member.user.skills:
-            if skill.name not in member_skills:
-                member_skills.append(skill.name)
+        for skill_name in user_effective_skills(member.user):
+            if skill_name not in member_skills:
+                member_skills.append(skill_name)
 
     gap = compute_gap(
         GapProject(

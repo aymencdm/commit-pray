@@ -51,6 +51,20 @@ check GET /api/projects/mine 200 "${AUTH[@]}"
 check GET /api/projects/201 200 "${AUTH[@]}"
 check GET /api/matches/recommended 200 "${AUTH[@]}"
 check GET /api/applications/mine 200 "${AUTH[@]}"
+check GET /api/skill-categories 200 "${AUTH[@]}"
+
+ADMIN_RESPONSE="$(curl -sS -X POST "$BASE_URL/api/auth/login" \
+  -H 'content-type: application/json' \
+  -d '{"identifier":"admin","password":"admin1234"}')"
+ADMIN_TOKEN="$(printf '%s' "$ADMIN_RESPONSE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')"
+if [[ -z "$ADMIN_TOKEN" ]]; then
+  echo "FAIL  admin login returned no token"
+  exit 1
+fi
+echo "ok    POST /api/auth/login (admin by username)"
+checks=$((checks + 1))
+check GET /api/admin/users 200 -H "Authorization: Bearer $ADMIN_TOKEN"
+
 check GET /api/docs 200
 check GET /docs 302
 

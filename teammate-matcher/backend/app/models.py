@@ -26,6 +26,7 @@ from .enums import (
     ProjectType,
     RoleCategory,
     SlotStatus,
+    UserRole,
 )
 
 
@@ -52,6 +53,10 @@ class User(Base):
         String(30, collation="NOCASE"), unique=True, index=True, nullable=False
     )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[UserRole] = mapped_column(
+        _enum_column(UserRole, "user_role"), default=UserRole.student, nullable=False
+    )
+    is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     major: Mapped[str | None] = mapped_column(String(120))
     avatar_url: Mapped[str | None] = mapped_column(String(2048))
@@ -72,11 +77,42 @@ class User(Base):
         back_populates="users",
         lazy="selectin",
     )
-    projects_owned: Mapped[list["Project"]] = relationship(back_populates="owner")
-    applications: Mapped[list["Application"]] = relationship(back_populates="applicant")
+    skill_categories: Mapped[list["SkillCategory"]] = relationship(
+        secondary="user_skill_categories",
+        lazy="selectin",
+    )
+    projects_owned: Mapped[list["Project"]] = relationship(
+        back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    applications: Mapped[list["Application"]] = relationship(
+        back_populates="applicant",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    project_memberships: Mapped[list["ProjectMember"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         CheckConstraint("weekly_hours >= 0 AND weekly_hours <= 168", name="ck_users_weekly_hours"),
+    )
+
+
+class SkillCategory(Base):
+    __tablename__ = "skill_categories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(
+        String(60, collation="NOCASE"), unique=True, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+    skills: Mapped[list["Skill"]] = relationship(
+        back_populates="category", order_by="Skill.name", lazy="selectin"
     )
 
 
@@ -84,12 +120,16 @@ class Skill(Base):
     __tablename__ = "skills"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("skill_categories.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
     name: Mapped[str] = mapped_column(
         String(40, collation="NOCASE"), unique=True, nullable=False
     )
     is_custom: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
+    category: Mapped[SkillCategory] = relationship(back_populates="skills", lazy="joined")
     users: Mapped[list[User]] = relationship(secondary="user_skills", back_populates="skills")
 
 
@@ -101,6 +141,17 @@ class UserSkill(Base):
     )
     skill_id: Mapped[int] = mapped_column(
         ForeignKey("skills.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
+class UserSkillCategory(Base):
+    __tablename__ = "user_skill_categories"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("skill_categories.id", ondelete="CASCADE"), primary_key=True
     )
 
 
@@ -150,7 +201,8 @@ class ProjectMember(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
     project: Mapped[Project] = relationship(back_populates="members")
-    user: Mapped[User] = relationship(lazy="joined")
+    user: Mapped[User] = relationship(back_populates="project_memberships", lazy="joined")
+    role_slot: Mapped["RoleSlot | None"] = relationship(lazy="joined")
 
 
 class RoleSlot(Base):

@@ -2,8 +2,8 @@ from sqlalchemy import func, select
 
 from app.config import Settings
 from app.db import create_engine_and_session
-from app.enums import ApplicationStatus, ProjectStatus, SlotStatus
-from app.models import Application, Project, Skill, User
+from app.enums import ApplicationStatus, ProjectStatus, SlotStatus, UserRole
+from app.models import Application, Project, Skill, SkillCategory, User
 from app.security import verify_password
 from app.seed import GUEST_EMAIL, seed_database
 
@@ -21,7 +21,7 @@ def test_seed_database(tmp_path):
 
     with session_local() as db:
         assert db.scalar(select(func.count()).select_from(Skill)) == 20
-        assert db.scalar(select(func.count()).select_from(User)) == 10
+        assert db.scalar(select(func.count()).select_from(User)) == 11
         assert db.scalar(select(func.count()).select_from(Project)) == 15
         assert db.scalar(select(func.count()).select_from(Application)) == 17
 
@@ -37,7 +37,11 @@ def test_seed_database(tmp_path):
         assert demo is not None
         assert demo.username == "demo"
         assert demo.is_guest is True
-        assert db.scalar(select(func.count(func.distinct(User.username)))) == 10
+        admin = db.scalar(select(User).where(User.username == "admin"))
+        assert admin is not None
+        assert admin.role == UserRole.admin
+        assert db.scalar(select(func.count()).select_from(SkillCategory)) == 9
+        assert db.scalar(select(func.count(func.distinct(User.username)))) == 11
         assert verify_password("demo1234", demo.password_hash)
 
         projects = db.scalars(select(Project)).all()

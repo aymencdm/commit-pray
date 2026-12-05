@@ -116,7 +116,7 @@ Record choices that deviate from, or fill gaps in, the specification.
 - **The demo's `full` transition uses Esports Tournament App.** Its Frontend slot is seeded as
   accepted, leaving one Backend slot; accepting the demo student reaches `max_members` and closes
   the last slot, so the project becomes `full` during the walkthrough.
-- **Final verification:** clean `docker compose build --no-cache`, `down -v`, `up -d`, 71 backend
+- **Final verification:** clean `docker compose build --no-cache`, `down -v`, `up -d`, 80 backend
   tests, the smoke script, and the Playwright demo flow (including the full transition) all pass.
 - **Skill names use SQLite `NOCASE` collation** so the unique constraint is case-insensitive at
   the database level, not just in the endpoint's duplicate check. This is SQLite-specific and
@@ -157,3 +157,31 @@ Record choices that deviate from, or fill gaps in, the specification.
   `rania`.
 - Existing SQLite volumes must be reset after adding the column:
   `docker compose down -v && docker compose up -d`.
+
+## Admin role, archives, and skill taxonomy
+
+- **Roles are an explicit column.** `User.role` is `student` or `admin`, default `student`.
+  Signup always creates students; only an existing admin can create another admin through
+  `POST /api/admin/admins`.
+- **Admin credentials are seeded.** `admin@otc.dev` / username `admin` / password `admin1234`.
+  The other seeded accounts remain students with password `demo1234`.
+- **Archive is a soft block.** `User.is_archived` blocks login and any authenticated request while
+  keeping the user's projects and applications intact. Admins can restore archived users.
+- **Delete is a hard delete with cascades.** Deleting a user also deletes projects they own, their
+  applications, and their memberships. The UI confirms this explicitly. Admins cannot delete or
+  archive themselves, and the last admin account is protected.
+- **"Involved in" means team membership or an application.** The admin user detail combines
+  project memberships and applications, excluding projects the user manages, and deduplicates by
+  project. Application-only rows show the application status in the role label.
+- **Skill taxonomy is hierarchical.** `SkillCategory` groups `Skill` rows. Admin CRUD lives under
+  `/api/admin/skill-categories` and `/api/admin/skills`; category deletion is blocked while it
+  still has subskills.
+- **Students can select categories as well as subskills.** `UserSkillCategory` stores selected
+  categories. Matching expands a category to all of its current subskills, so newly added
+  subskills count automatically. Explicit `UserSkill` selections still work.
+- **User-created custom tags go to the "Other" category.** This preserves the quick "Add Skill
+  Tag +" flow without letting students create taxonomy categories.
+- **Admin list counts** include managed projects and involved projects; the detail endpoint loads
+  the full project summaries for the dropdown.
+- **Existing SQLite volumes must be reset** after adding roles, archive flags, categories, and
+  category selections: `docker compose down -v && docker compose up -d`.

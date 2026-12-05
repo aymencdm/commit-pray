@@ -1,5 +1,8 @@
 import { apiFetch } from "./client";
 import type {
+  AdminCreateInput,
+  AdminUser,
+  AdminUserDetail,
   Application,
   IncomingApplication,
   LoginInput,
@@ -13,6 +16,7 @@ import type {
   RecommendedSlot,
   SignupInput,
   Skill,
+  SkillCategory,
   TokenResponse,
   User,
 } from "../types";
@@ -40,9 +44,15 @@ export const api = {
     apiFetch<User>("/users/me", { method: "PUT", body: data }),
   replaceSkills: (skillIds: number[]) =>
     apiFetch<User>("/users/me/skills", { method: "PUT", body: { skill_ids: skillIds } }),
+  replaceSkillCategories: (categoryIds: number[]) =>
+    apiFetch<User>("/users/me/skill-categories", {
+      method: "PUT",
+      body: { category_ids: categoryIds },
+    }),
   publicUser: (id: string) => apiFetch<PublicUser>(`/users/${id}`),
 
   listSkills: (q?: string) => apiFetch<Skill[]>(`/skills${queryString({ q })}`),
+  listSkillCategories: () => apiFetch<SkillCategory[]>("/skill-categories"),
   createSkill: (name: string) =>
     apiFetch<Skill>("/skills", { method: "POST", body: { name } }),
 
@@ -85,4 +95,36 @@ export const api = {
 
   recommended: () => apiFetch<RecommendedSlot[]>("/matches/recommended"),
   roleMatch: (roleId: string | number) => apiFetch<MatchBreakdown>(`/roles/${roleId}/match`),
+
+  adminListUsers: (params: { q?: string; includeArchived?: boolean } = {}) =>
+    apiFetch<AdminUser[]>(
+      `/admin/users${queryString({
+        q: params.q,
+        include_archived: params.includeArchived ? "true" : undefined,
+      })}`,
+    ),
+  adminGetUser: (id: string) => apiFetch<AdminUserDetail>(`/admin/users/${id}`),
+  adminCreateAdmin: (data: AdminCreateInput) =>
+    apiFetch<AdminUser>("/admin/admins", { method: "POST", body: data }),
+  adminArchiveUser: (id: string) =>
+    apiFetch<AdminUser>(`/admin/users/${id}/archive`, { method: "POST" }),
+  adminRestoreUser: (id: string) =>
+    apiFetch<AdminUser>(`/admin/users/${id}/restore`, { method: "POST" }),
+  adminDeleteUser: (id: string) =>
+    apiFetch<void>(`/admin/users/${id}`, { method: "DELETE" }),
+  adminCreateCategory: (name: string) =>
+    apiFetch<SkillCategory>("/admin/skill-categories", { method: "POST", body: { name } }),
+  adminUpdateCategory: (id: number, name: string) =>
+    apiFetch<SkillCategory>(`/admin/skill-categories/${id}`, { method: "PUT", body: { name } }),
+  adminDeleteCategory: (id: number) =>
+    apiFetch<void>(`/admin/skill-categories/${id}`, { method: "DELETE" }),
+  adminCreateSkill: (name: string, categoryId: number) =>
+    apiFetch<Skill>("/admin/skills", {
+      method: "POST",
+      body: { name, category_id: categoryId },
+    }),
+  adminUpdateSkill: (id: number, data: { name?: string; category_id?: number }) =>
+    apiFetch<Skill>(`/admin/skills/${id}`, { method: "PUT", body: data }),
+  adminDeleteSkill: (id: number) =>
+    apiFetch<void>(`/admin/skills/${id}`, { method: "DELETE" }),
 };

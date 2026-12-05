@@ -41,11 +41,19 @@ class GapProject:
     member_skills: tuple[str, ...] = ()
 
 
+def user_effective_skills(user) -> tuple[str, ...]:
+    """Explicit skills plus every subskill in the user's selected categories."""
+    names = {skill.name for skill in user.skills}
+    for category in getattr(user, "skill_categories", []) or []:
+        names.update(skill.name for skill in category.skills)
+    return tuple(sorted(names))
+
+
 def as_match_user(user) -> MatchUser:
     return MatchUser(
         weekly_hours=user.weekly_hours,
         motivations=tuple(user.motivations or []),
-        skills=tuple(skill.name for skill in user.skills),
+        skills=user_effective_skills(user),
     )
 
 

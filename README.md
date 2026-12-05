@@ -33,6 +33,10 @@ board.
 - Explainable match scores on browse cards, role slots, and applications.
 - Team gap analysis.
 - Apply / withdraw / accept / decline, including automatic decline of competing applicants.
+- Admin panel: create admin accounts, browse users, inspect managed/involved projects, archive,
+  restore, or delete users.
+- Admin-managed skill categories and subskills; students can select categories or individual
+  subskills, and matching expands a category to all of its subskills.
 - Responsive UI with loading, empty, and error states, plus toast feedback.
 
 ## Screens
@@ -48,6 +52,10 @@ board.
 | My Projects & Applications | Mobile |
 |---|---|
 | ![My projects](teammate-matcher/docs/screenshots/05-my-projects.png) | ![Mobile](teammate-matcher/docs/screenshots/06-mobile-browse.png) |
+
+| Admin panel |
+|---|
+| ![Admin panel](teammate-matcher/docs/screenshots/08-admin.png) |
 
 ## Architecture
 
@@ -77,18 +85,22 @@ nginx :8080
 - **SQLite** for the prototype. Tables are created with `Base.metadata.create_all` on startup;
   Alembic is intentionally not used.
 - **Auth**: bcrypt password hashing, HS256 JWT with a 60-minute expiry, `sub` = user UUID.
-- **Authorization is relationship-based**: owner-only routes check `project.owner_id`, not a global
-  role. Other users' applications return 404 rather than leaking their existence.
+  Login accepts an email or username. Users have a `student` or `admin` role; archived accounts
+  are blocked from login and authenticated requests.
+- **Authorization is relationship-based for project actions**: owner-only routes check
+  `project.owner_id`, not a global role. Other users' applications return 404 rather than leaking
+  their existence. Admin-only routes require the `admin` role.
 - **Matching** is a pure module so it can be unit-tested without a database.
-- **Seed script** creates 20 skills, 10 students, 15 projects, and 17 applications in all statuses.
-  It runs only when the database is empty.
+- **Seed script** creates 20 skills across 9 categories, 11 users (10 students + 1 admin),
+  15 projects, and 17 applications in all statuses. It runs only when the database is empty.
 
 ### Data model
 
 | Entity | Purpose |
 |---|---|
-| `User` | Student profile: email, password hash, name, major, availability, weekly hours, motivations, links, guest flag |
-| `Skill` / `UserSkill` | Skill catalogue and a student's selected skills |
+| `User` | Account: email, username, password hash, role (`student`/`admin`), archived flag, profile fields, guest flag |
+| `SkillCategory` / `Skill` / `UserSkill` | Admin-managed taxonomy, subskills, and a student's selected subskills |
+| `UserSkillCategory` | Categories a student selected; matching expands these to all their subskills |
 | `Project` | Owner, title, description, type, max team size, status (`active` / `full` / `closed`) |
 | `ProjectMember` | Team membership; the owner is inserted on project creation |
 | `RoleSlot` / `RoleSlotSkill` | An open role with a category, required skills, hours/week, and status |
@@ -237,18 +249,20 @@ non-Docker production setup, put `dist/` behind a reverse proxy that forwards `/
 
 ## Demo accounts
 
-All seeded accounts use the password `demo1234`. You can log in with either the username or the email.
+All student accounts use the password `demo1234`; the admin account uses `admin1234`. You can log
+in with either the username or the email.
 
 | Username | Email | Purpose |
 |---|---|---|
 | `demo` | `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
 | `aisha` | `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
 | `lina` | `lina@otc.dev` | Filled profile with design + frontend skills. |
+| `admin` | `admin@otc.dev` | **Admin** (password `admin1234`): users and skill taxonomy. |
 | `omar`, `rania`, ... | `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
 
 ## Tests and smoke checks
 
-Backend tests (71 tests, including the authorization and accept-flow matrix):
+Backend tests (80 tests, including the authorization and accept-flow matrix):
 
 ```bash
 # With Docker running:
@@ -268,8 +282,9 @@ cd teammate-matcher
 # BASE_URL=http://localhost:8080 ./scripts/smoke.sh
 ```
 
-The smoke script checks health, demo login, current user, skills, browse, my projects, project
-detail, recommendations, my applications, Swagger, and the `/docs` redirect.
+The smoke script checks health, demo login, current user, skills, skill categories, browse, my
+projects, project detail, recommendations, my applications, admin login/users, Swagger, and the
+`/docs` redirect.
 
 ## API overview
 
@@ -282,10 +297,12 @@ GET    /api/auth/me
 GET    /api/users/me
 PUT    /api/users/me
 PUT    /api/users/me/skills
+PUT    /api/users/me/skill-categories
 GET    /api/users/{id}
 
 GET    /api/skills
 POST   /api/skills
+GET    /api/skill-categories
 
 GET    /api/projects
 GET    /api/projects/mine
@@ -305,6 +322,19 @@ POST   /api/applications/{id}/accept
 POST   /api/applications/{id}/decline
 
 GET    /api/matches/recommended
+
+GET    /api/admin/users
+GET    /api/admin/users/{id}
+POST   /api/admin/admins
+POST   /api/admin/users/{id}/archive
+POST   /api/admin/users/{id}/restore
+DELETE /api/admin/users/{id}
+POST   /api/admin/skill-categories
+PUT    /api/admin/skill-categories/{id}
+DELETE /api/admin/skill-categories/{id}
+POST   /api/admin/skills
+PUT    /api/admin/skills/{id}
+DELETE /api/admin/skills/{id}
 ```
 
 ## Security notes
@@ -314,6 +344,9 @@ GET    /api/matches/recommended
 - Pydantic inputs use `extra="forbid"`; ownership, status, score, and `is_guest` are never
   client-settable.
 - Owner-only routes check the project relationship; other users' applications return 404.
+- Admin routes require the `admin` role. Admins cannot archive or delete themselves, and the last
+  admin account cannot be archived or deleted.
+- Archived users cannot log in or use an existing token.
 - URLs are restricted to `http(s)`; all user text is rendered as text.
 - CORS uses an explicit origin allowlist.
 - nginx sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and a strict CSP.
@@ -325,11 +358,13 @@ GET    /api/matches/recommended
 
 - `docker compose build --no-cache` succeeds.
 - `docker compose up -d` reports the backend healthy and the frontend up.
-- **71 backend tests pass.**
-- **11 smoke checks pass.**
+- **80 backend tests pass.**
+- **14 smoke checks pass.**
 - Playwright browser runs verified:
   - guest login → profile → browse/filter → apply → lead accepts → project becomes `full`;
   - text search, project-type filter, and project creation;
+  - admin panel: user project relationships, create admin, archive/restore, category/subskill CRUD;
+  - student category selection and save;
   - Swagger UI renders;
   - mobile layout at 390px has no horizontal overflow.
 - All browser runs reported **zero console errors**.

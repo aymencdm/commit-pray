@@ -7,8 +7,9 @@ the database is freshly seeded (`docker compose down -v && docker compose up -d`
 
 ## Accounts
 
-- `demo@otc.dev` — guest / demo student. Starts with an empty profile.
-- `lead@otc.dev` — Aisha Rahman. Leads **Campus Ride Share** and **Esports Tournament App**.
+- `demo` / `demo@otc.dev` — guest / demo student. Starts with an empty profile.
+- `aisha` / `lead@otc.dev` — Aisha Rahman. Leads **Campus Ride Share** and **Esports Tournament App**.
+- `admin` / `admin@otc.dev` / `admin1234` — admin account for the optional admin segment.
 
 ## 1. Guest login (15 seconds)
 
@@ -69,6 +70,17 @@ the database is freshly seeded (`docker compose down -v && docker compose up -d`
 3. As the lead, the right panel shows "You lead this project". Log out and view the project as a
    guest (or open it in a private window) to see the applicant-facing "All roles are filled" panel.
 4. Optionally open **Voice Notes App** to show another seeded `full` project.
+
+## Optional admin segment (60-90 seconds)
+
+1. Log out and log in as `admin` / `admin1234`.
+2. Click **Admin** in the navbar.
+3. Search for `omar`, click **View projects**, and show **Projects managed** vs **Projects
+   involved in**.
+4. Click **+ Create admin** to show admin-account creation.
+5. Switch to **Skill taxonomy**, add a category and a subskill, then delete them.
+6. Log in as a student, open **Profile**, select the new category, and save. Explain that matching
+   expands a selected category to all of its subskills.
 
 ## Close (20 seconds)
 

@@ -7,14 +7,19 @@ Last updated: Phase 5 (final prototype).
 - Repository skeleton, FastAPI app factory, `GET /api/health`.
 - Docker Compose stack (backend + frontend + named SQLite volume), dev override.
 - Security headers and SPA proxy in nginx.
-- Full SQLAlchemy data model (users, skills, projects, role slots, members, applications)
-  with user UUID primary keys, decimal IDs for the other entities, enums, constraints, and cascades.
+- Full SQLAlchemy data model (users, skill categories/subskills, projects, role slots, members,
+  applications) with user UUID primary keys, decimal IDs for the other entities, roles, archive
+  flags, enums, constraints, and cascades.
 - Auth: signup, login by email or username, guest login, `/auth/me`; bcrypt hashing, HS256 JWTs,
-  generic login errors, unique usernames, in-memory auth rate limiting.
-- Profiles: `GET/PUT /users/me`, skill-set replacement, public profiles without email.
-- Skills: list/search and case-insensitive custom skill creation.
-- Seed script: 20 skills, 10 students, 15 projects (2-3 role slots each), 17 applications
-  across all four statuses; fixed user UUIDs and fixed integer IDs for skills/projects/applications.
+  generic login errors, unique usernames, `student`/`admin` roles, archived-account blocking,
+  in-memory auth rate limiting.
+- Profiles: `GET/PUT /users/me`, skill-set and skill-category replacement, public profiles
+  without email.
+- Skills: list/search, admin-managed categories/subskills, case-insensitive custom skill creation,
+  and category selection that expands to all subskills during matching.
+- Seed script: 20 skills in 9 categories, 11 users (10 students + 1 admin), 15 projects
+  (2-3 role slots each), 17 applications across all four statuses; fixed user UUIDs and fixed
+  integer IDs for skills/projects/applications.
 - Projects: create/read/update/delete with owner-only authorization, owner auto-membership,
   role slots, and the slot-count/team-size rules.
 - Browse: text, skills, hours-bucket, and project-type filters, all server-side; cards include
@@ -34,8 +39,8 @@ Last updated: Phase 5 (final prototype).
 - Full frontend:
   - Landing/auth with Login/Signup tabs, inline errors, guest login, disabled forgot-password.
   - Shared responsive navbar with search, Post Project, profile, and logout.
-  - Profile: avatar, basics, availability, weekly hours, skill chips + custom tags, motivation
-    cards, portfolio/GitHub links, save feedback.
+  - Profile: avatar, basics, availability, weekly hours, skill categories, subskill chips +
+    custom tags, motivation cards, portfolio/GitHub links, save feedback.
   - Browse: filter sidebar (skills, hours, type), text search, match-score cards, profile panel,
     loading skeletons, empty and error states.
   - Project detail: team, gap analysis, role slots, Quick Role Apply with pitch counter,
@@ -43,14 +48,16 @@ Last updated: Phase 5 (final prototype).
   - My Projects & Applications: expandable applicant lists with accept/decline, application
     history with status badges and withdraw.
   - Post Project: dynamic role-slot rows with category, hours, and skills.
-  - Typed API client, auth context with token storage, protected routes, TanStack Query, toasts.
+  - Admin panel: user search, managed/involved project dropdowns, create admin, archive/restore,
+    delete, and category/subskill management.
+  - Typed API client, auth context with token storage, protected/admin routes, TanStack Query, toasts.
 - Swagger UI at `/api/docs` with a docs-only relaxed CSP.
 - Phase 5 polish: explicit role-category labels, closed-project guards in both API and UI,
   mobile layout verified at 390px with no horizontal overflow, screenshots in `docs/screenshots/`,
-  completed README/PROBLEM/DEMO_SCRIPT, and an 11-check `scripts/smoke.sh`.
-- Verification: **71 passing backend tests**, an 11-check smoke script, and a Playwright browser
-  run through the full demo (guest login → profile → browse/filter → apply → lead accept →
-  project becomes full), with zero console errors.
+  completed README/PROBLEM/DEMO_SCRIPT, and a 14-check `scripts/smoke.sh`.
+- Verification: **80 passing backend tests**, a 14-check smoke script, and Playwright browser
+  runs through the full demo (guest login → profile → browse/filter → apply → lead accept →
+  project becomes full), the admin panel, and category selection, with zero console errors.
 
 ## Planned (stretch only, each needs separate approval)
 

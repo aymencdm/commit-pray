@@ -12,6 +12,7 @@ from .enums import (
     ProjectType,
     RoleCategory,
     SlotStatus,
+    UserRole,
 )
 
 
@@ -93,8 +94,15 @@ class LoginRequest(StrictModel):
 
 class SkillOut(ORMModel):
     id: int
+    category_id: int
     name: str
     is_custom: bool
+
+
+class SkillCategoryOut(ORMModel):
+    id: int
+    name: str
+    skills: list[SkillOut] = Field(default_factory=list)
 
 
 class SkillCreate(StrictModel):
@@ -113,6 +121,8 @@ class UserOut(ORMModel):
     id: uuid.UUID
     email: EmailStr
     username: str
+    role: UserRole
+    is_archived: bool
     name: str
     major: str | None
     avatar_url: str | None
@@ -124,6 +134,7 @@ class UserOut(ORMModel):
     is_guest: bool
     created_at: datetime
     skills: list[SkillOut] = Field(default_factory=list)
+    skill_categories: list[SkillCategoryOut] = Field(default_factory=list)
 
 
 class PublicUserOut(ORMModel):
@@ -187,6 +198,15 @@ class UserSkillsUpdate(StrictModel):
     skill_ids: list[int] = Field(default_factory=list, max_length=100)
 
     @field_validator("skill_ids")
+    @classmethod
+    def dedupe_ids(cls, value: list[int]) -> list[int]:
+        return list(dict.fromkeys(value))
+
+
+class UserSkillCategoriesUpdate(StrictModel):
+    category_ids: list[int] = Field(default_factory=list, max_length=100)
+
+    @field_validator("category_ids")
     @classmethod
     def dedupe_ids(cls, value: list[int]) -> list[int]:
         return list(dict.fromkeys(value))
@@ -422,4 +442,97 @@ class ApplicationOut(BaseModel):
 
 class IncomingApplicationOut(ApplicationOut):
     applicant: PublicUserOut
+
+
+# ---------------------------------------------------------------------------
+# Admin
+# ---------------------------------------------------------------------------
+
+
+class AdminCreateRequest(SignupRequest):
+    pass
+
+
+class AdminProjectSummary(BaseModel):
+    id: int
+    title: str
+    type: ProjectType
+    status: ProjectStatus
+    role: str
+    member_count: int
+
+
+class AdminUserOut(BaseModel):
+    id: uuid.UUID
+    username: str
+    email: EmailStr
+    name: str
+    major: str | None
+    role: UserRole
+    is_guest: bool
+    is_archived: bool
+    weekly_hours: int
+    availability_status: AvailabilityStatus
+    created_at: datetime
+    managed_project_count: int
+    involved_project_count: int
+
+
+class AdminUserDetailOut(AdminUserOut):
+    skills: list[SkillOut]
+    skill_categories: list[SkillCategoryOut]
+    managed_projects: list[AdminProjectSummary]
+    involved_projects: list[AdminProjectSummary]
+
+
+class SkillCategoryCreate(StrictModel):
+    name: str = Field(min_length=1, max_length=60)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("Category name cannot be blank")
+        return value
+
+
+class SkillCategoryUpdate(StrictModel):
+    name: str = Field(min_length=1, max_length=60)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("Category name cannot be blank")
+        return value
+
+
+class AdminSkillCreate(StrictModel):
+    name: str = Field(min_length=1, max_length=40)
+    category_id: int
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("Skill name cannot be blank")
+        return value
+
+
+class AdminSkillUpdate(StrictModel):
+    name: str | None = Field(default=None, min_length=1, max_length=40)
+    category_id: int | None = None
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("Skill name cannot be blank")
+        return value
 

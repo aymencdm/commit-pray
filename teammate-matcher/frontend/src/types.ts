@@ -4,6 +4,7 @@ export type DecimalId = number;
 export type ProjectType = "hackathon" | "class_project" | "startup" | "research";
 
 export type AvailabilityStatus = "looking_for_team" | "open_to_offers" | "not_available";
+export type UserRole = "student" | "admin";
 
 export type RoleCategory =
   | "backend"
@@ -27,14 +28,23 @@ export type ApplicationStatus = "pending" | "accepted" | "declined" | "withdrawn
 
 export interface Skill {
   id: DecimalId;
+  category_id: DecimalId;
   name: string;
   is_custom: boolean;
+}
+
+export interface SkillCategory {
+  id: DecimalId;
+  name: string;
+  skills: Skill[];
 }
 
 export interface User {
   id: UserId;
   email: string;
   username: string;
+  role: UserRole;
+  is_archived: boolean;
   name: string;
   major: string | null;
   avatar_url: string | null;
@@ -46,6 +56,7 @@ export interface User {
   is_guest: boolean;
   created_at: string;
   skills: Skill[];
+  skill_categories: SkillCategory[];
 }
 
 export interface PublicUser {
@@ -215,4 +226,44 @@ export interface ProjectFilters {
   type?: string;
   limit?: number;
   offset?: number;
+}
+
+export interface AdminProjectSummary {
+  id: DecimalId;
+  title: string;
+  type: ProjectType;
+  status: ProjectStatus;
+  role: string;
+  member_count: number;
+}
+
+export interface AdminUser {
+  id: UserId;
+  username: string;
+  email: string;
+  name: string;
+  major: string | null;
+  role: UserRole;
+  is_guest: boolean;
+  is_archived: boolean;
+  weekly_hours: number;
+  availability_status: AvailabilityStatus;
+  created_at: string;
+  managed_project_count: number;
+  involved_project_count: number;
+}
+
+export interface AdminUserDetail extends AdminUser {
+  skills: Skill[];
+  skill_categories: SkillCategory[];
+  managed_projects: AdminProjectSummary[];
+  involved_projects: AdminProjectSummary[];
+}
+
+export interface AdminCreateInput {
+  email: string;
+  username: string;
+  password: string;
+  name: string;
+  major?: string | null;
 }
