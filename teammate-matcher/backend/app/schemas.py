@@ -5,7 +5,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator, model_validator
 
-from .enums import AvailabilityStatus, ProjectType
+from .enums import (
+    ApplicationStatus,
+    AvailabilityStatus,
+    ProjectStatus,
+    ProjectType,
+    RoleCategory,
+    SlotStatus,
+)
 
 
 class StrictModel(BaseModel):
@@ -165,3 +172,199 @@ class UserSkillsUpdate(StrictModel):
     @classmethod
     def dedupe_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
         return list(dict.fromkeys(value))
+
+
+# ---------------------------------------------------------------------------
+# Projects, role slots, matching
+# ---------------------------------------------------------------------------
+
+
+class MatchBreakdown(BaseModel):
+    score: int
+    skills_matched: list[str]
+    skills_missing: list[str]
+    availability_ok: bool
+    hours_needed: int
+    hours_available: int
+    motivation_ok: bool
+    explanation: str
+
+
+class RoleSlotCreate(StrictModel):
+    title: str = Field(min_length=1, max_length=100)
+    category: RoleCategory
+    skill_ids: list[uuid.UUID] = Field(default_factory=list, max_length=20)
+    hrs_per_week: int = Field(ge=1, le=40)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Role title cannot be blank")
+        return value
+
+    @field_validator("skill_ids")
+    @classmethod
+    def dedupe_skill_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
+        return list(dict.fromkeys(value))
+
+
+class RoleSlotUpdate(StrictModel):
+    title: str | None = Field(default=None, min_length=1, max_length=100)
+    category: RoleCategory | None = None
+    skill_ids: list[uuid.UUID] | None = Field(default=None, max_length=20)
+    hrs_per_week: int | None = Field(default=None, ge=1, le=40)
+    status: SlotStatus | None = None
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("Role title cannot be blank")
+        return value
+
+    @field_validator("skill_ids")
+    @classmethod
+    def dedupe_skill_ids(cls, value: list[uuid.UUID] | None) -> list[uuid.UUID] | None:
+        if value is None:
+            return None
+        return list(dict.fromkeys(value))
+
+    @field_validator("status")
+    @classmethod
+    def only_open_or_closed(cls, value: SlotStatus | None) -> SlotStatus | None:
+        if value == SlotStatus.filled:
+            raise ValueError("Use the accept flow to fill a role slot")
+        return value
+
+
+class RoleSlotOut(ORMModel):
+    id: uuid.UUID
+    title: str
+    category: RoleCategory
+    hrs_per_week: int
+    status: SlotStatus
+    filled_by_user_id: uuid.UUID | None
+    created_at: datetime
+    skills: list[SkillOut] = Field(default_factory=list)
+    # Filled by the detail/recommended endpoints, not stored on the row.
+    my_match: MatchBreakdown | None = None
+    my_application_status: ApplicationStatus | None = None
+
+
+class TeamMemberOut(BaseModel):
+    user_id: uuid.UUID
+    name: str
+    major: str | None
+    role_slot_id: uuid.UUID | None
+    role_title: str | None
+
+
+class BestMatchOut(BaseModel):
+    role_slot_id: uuid.UUID
+    role_title: str
+    score: int
+
+
+class ProjectCardOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    description: str
+    type: ProjectType
+    status: ProjectStatus
+    max_members: int
+    member_count: int
+    open_role_count: int
+    open_roles: list[str]
+    skills: list[str]
+    best_match: BestMatchOut | None
+    created_at: datetime
+
+
+class ProjectDetailOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    description: str
+    type: ProjectType
+    status: ProjectStatus
+    max_members: int
+    member_count: int
+    created_at: datetime
+    owner: PublicUserOut
+    members: list[TeamMemberOut]
+    role_slots: list[RoleSlotOut]
+    missing_categories: list[RoleCategory]
+    missing_skills: list[str]
+    is_owner: bool
+
+
+class ProjectCreate(StrictModel):
+    title: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=5000)
+    type: ProjectType
+    max_members: int = Field(ge=2, le=12)
+    role_slots: list[RoleSlotCreate] = Field(min_length=1, max_length=11)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Project title cannot be blank")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def strip_description(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Description cannot be blank")
+        return value
+
+    @model_validator(mode="after")
+    def slots_fit_in_team(self) -> "ProjectCreate":
+        if len(self.role_slots) + 1 > self.max_members:
+            raise ValueError("Role slots plus the owner must not exceed max_members")
+        return self
+
+
+class ProjectUpdate(StrictModel):
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    description: str | None = Field(default=None, min_length=1, max_length=5000)
+    type: ProjectType | None = None
+    max_members: int | None = Field(default=None, ge=2, le=12)
+    status: ProjectStatus | None = None
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("Project title cannot be blank")
+        return value
+
+    @field_validator("status")
+    @classmethod
+    def only_active_or_closed(cls, value: ProjectStatus | None) -> ProjectStatus | None:
+        if value == ProjectStatus.full:
+            raise ValueError("The full status is derived from open slots and team size")
+        return value
+
+
+class RecommendedSlotOut(BaseModel):
+    project_id: uuid.UUID
+    project_title: str
+    project_type: ProjectType
+    role_slot_id: uuid.UUID
+    role_title: str
+    category: RoleCategory
+    hrs_per_week: int
+    skills: list[SkillOut]
+    match: MatchBreakdown
+

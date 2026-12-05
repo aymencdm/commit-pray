@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import DEMO_JWT_SECRET, get_settings
 from .db import Base, create_engine_and_session
-from .routers import auth, skills, users
+from .routers import auth, matches, projects, roles, skills, users
 
 logger = logging.getLogger("teammate_matcher")
 
@@ -57,6 +57,9 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix="/api")
     app.include_router(users.router, prefix="/api")
     app.include_router(skills.router, prefix="/api")
+    app.include_router(projects.router, prefix="/api")
+    app.include_router(roles.router, prefix="/api")
+    app.include_router(matches.router, prefix="/api")
 
     return app
 

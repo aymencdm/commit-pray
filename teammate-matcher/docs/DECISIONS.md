@@ -43,3 +43,25 @@ Record choices that deviate from, or fill gaps in, the specification.
 - **Seed is skipped when the database is non-empty.** `--if-empty` is therefore the default;
   `--reset` drops and recreates all tables.
 
+## Phase 2
+
+- **`compute_gap` takes a small `GapProject` dataclass**, not an ORM project, so the matching
+  module stays pure and unit-testable. Routers build the dataclass from loaded relationships.
+- **Browse hides closed projects but shows full ones.** A full project is still readable at its
+  detail URL; it simply has zero open roles. Closed projects are excluded from browse.
+- **Skills and hours filters must match the same open slot.** A project is not returned if one
+  slot matches the skill and a different slot matches the hours bucket.
+- **Hours buckets overlap at 20.** `11-20` is 11-20 and `20+` is 20-40; a 20-hour slot matches
+  both. The wireframe labels imply this overlap, so it is kept rather than guessed away.
+- **`full` is a derived status.** Owners can set `active` or `closed` only; `full` is set by the
+  accept flow (Phase 3) and by the seed. Role slots cannot be set to `filled` manually.
+- **Adding a role enforces the same team-size rule as creation:** total slots + owner must stay
+  within `max_members` (409 otherwise).
+- **Project detail exposes `is_owner`, per-slot `my_match`, and per-slot
+  `my_application_status`** so the frontend can hide/disable the Quick Apply form without extra
+  requests.
+- **Recommended considers only `active` projects** and excludes any slot the user has already
+  applied to (including withdrawn applications), because the unique application constraint
+  prevents re-applying to the same slot.
+
+

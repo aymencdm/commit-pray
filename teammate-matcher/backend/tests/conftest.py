@@ -59,3 +59,30 @@ def auth(signup):
     data = signup()
     headers = {"Authorization": f"Bearer {data['access_token']}"}
     return headers, data["user"], data["access_token"]
+
+
+@pytest.fixture()
+def seeded(client):
+    from app.seed import seed_database
+
+    result = seed_database(
+        client.app.state.engine,
+        client.app.state.SessionLocal,
+        reset=True,
+        settings=client.app.state.settings,
+    )
+    assert result["seeded"] is True
+    return client
+
+
+@pytest.fixture()
+def login_as(client):
+    def _login(email: str, password: str = "demo1234"):
+        response = client.post(
+            "/api/auth/login", json={"email": email, "password": password}
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        return {"Authorization": f"Bearer {body['access_token']}"}, body["user"]
+
+    return _login
