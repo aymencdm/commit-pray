@@ -14,7 +14,7 @@ docker compose up --build
 ```
 
 Open <http://localhost:8080>. The API is served under `/api` (health: `/api/health`,
-Swagger: `/api/docs` once routers are added in Phase 1).
+Swagger: <http://localhost:8080/api/docs>).
 
 Reset everything, including the SQLite volume:
 
@@ -54,12 +54,20 @@ npm run dev
 
 ```bash
 cd backend
-pytest -q
+python -m pytest -q
 ```
 
 ## Demo accounts
 
-Filled in Phase 1. Planned: `demo@otc.dev` (guest) and `lead@otc.dev` (project lead).
+All seeded accounts use the password `demo1234`.
+
+| Account | Role |
+|---|---|
+| `demo@otc.dev` | Guest / demo student (empty profile, use this to try the flow) |
+| `lead@otc.dev` | Aisha Rahman, leads Campus Ride Share and Esports Tournament App |
+
+The seed runs automatically on an empty database in Docker. Reset it with
+`docker compose down -v` or `python -m app.seed --reset`.
 
 ## Project layout
 

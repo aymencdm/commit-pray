@@ -26,3 +26,20 @@ Record choices that deviate from, or fill gaps in, the specification.
   `limit`/`offset`.
 - **Wireframes:** the five images were not present when Phase 0 was built. The UI follows the
   written screen requirements; `docs/wireframes/README.md` lists the expected filenames.
+
+## Phase 1
+
+- **Tests run inside the backend image.** `tests/` and `pytest.ini` are copied into the image
+  so `docker compose exec backend pytest -q` works. `pytest.ini` sets `pythonpath = .` and
+  disables the cache (the image runs as a non-root user with a read-only `/app`).
+- **Seed slot IDs are random UUIDv4.** Users, skills, projects, and applications use fixed
+  v4-formatted UUIDs so demo links are stable. Role-slot IDs are generated fresh; nothing in
+  the demo links to a slot directly.
+- **All seeded accounts share the password `demo1234`.** They also share one bcrypt hash to keep
+  seeding fast. This is demo data only.
+- **Swagger CSP relaxation.** `/api/docs` gets `unsafe-inline` and `cdn.jsdelivr.net` in its
+  own CSP so FastAPI's default Swagger UI can load. Every other response keeps the strict
+  self-only policy.
+- **Seed is skipped when the database is non-empty.** `--if-empty` is therefore the default;
+  `--reset` drops and recreates all tables.
+

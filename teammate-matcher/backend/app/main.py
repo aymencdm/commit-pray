@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import DEMO_JWT_SECRET, get_settings
 from .db import Base, create_engine_and_session
+from .routers import auth, skills, users
 
 logger = logging.getLogger("teammate_matcher")
 
@@ -31,6 +32,9 @@ def create_app() -> FastAPI:
         title="Teammate Matcher API",
         version="0.1.0",
         description="Find the right team for your project.",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
         lifespan=lifespan,
     )
 
@@ -49,6 +53,10 @@ def create_app() -> FastAPI:
     @app.get("/api/health", tags=["system"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    app.include_router(auth.router, prefix="/api")
+    app.include_router(users.router, prefix="/api")
+    app.include_router(skills.router, prefix="/api")
 
     return app
 
