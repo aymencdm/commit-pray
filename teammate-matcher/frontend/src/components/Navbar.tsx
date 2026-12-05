@@ -1,3 +1,4 @@
+import Logo from "./Logo";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -5,7 +6,7 @@ import { initials } from "../lib/format";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+    isActive ? "bg-brand-100 text-brand-700" : "text-slate-600 hover:bg-brand-50 hover:text-brand-700"
   }`;
 
 export default function Navbar() {
@@ -33,12 +34,10 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-brand-100 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
         <Link to={user ? "/projects" : "/"} className="flex items-center gap-2" aria-label="Teammate Matcher home">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">
-            TM
-          </span>
+          <Logo className="h-9 w-9 rounded-xl shadow-md shadow-brand-600/30" />
           <span className="hidden text-base font-bold tracking-tight text-slate-900 sm:block">
             Teammate Matcher
           </span>
@@ -78,7 +77,7 @@ export default function Navbar() {
 
             <div className="hidden items-center gap-2 md:flex">
               <span
-                className="grid h-9 w-9 place-items-center rounded-full bg-slate-200 text-xs font-bold text-slate-700"
+                className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-100 to-accent-400/30 text-xs font-bold text-brand-800"
                 title={user.name}
               >
                 {initials(user.name)}
