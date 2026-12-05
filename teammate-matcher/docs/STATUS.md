@@ -1,14 +1,12 @@
 # Status
 
-Last updated: Phase 3.
+Last updated: Phase 4.
 
 ## Implemented
 
 - Repository skeleton, FastAPI app factory, `GET /api/health`.
-- React + Vite + TypeScript shell with routing, shared navbar, placeholder screens.
 - Docker Compose stack (backend + frontend + named SQLite volume), dev override.
 - Security headers and SPA proxy in nginx.
-- Documentation skeletons and this status file.
 - Full SQLAlchemy data model (users, skills, projects, role slots, members, applications)
   with UUID primary keys, enums, constraints, and cascades.
 - Auth: signup, login, guest login, `/auth/me`; bcrypt hashing, HS256 JWTs,
@@ -33,12 +31,24 @@ Last updated: Phase 3.
 - Business rules: owner-only accept/decline, applicant-only withdraw, 404 for other users'
   applications, duplicate/closed/own-project apply conflicts, max-member guard, project
   `full` transitions, and cascade deletion of a project's slots/members/applications.
+- Full frontend:
+  - Landing/auth with Login/Signup tabs, inline errors, guest login, disabled forgot-password.
+  - Shared responsive navbar with search, Post Project, profile, and logout.
+  - Profile: avatar, basics, availability, weekly hours, skill chips + custom tags, motivation
+    cards, portfolio/GitHub links, save feedback.
+  - Browse: filter sidebar (skills, hours, type), text search, match-score cards, profile panel,
+    loading skeletons, empty and error states.
+  - Project detail: team, gap analysis, role slots, Quick Role Apply with pitch counter,
+    already-applied/owner states, and the resulting match breakdown.
+  - My Projects & Applications: expandable applicant lists with accept/decline, application
+    history with status badges and withdraw.
+  - Post Project: dynamic role-slot rows with category, hours, and skills.
+  - Typed API client, auth context with token storage, protected routes, TanStack Query, toasts.
 - Swagger UI at `/api/docs` with a docs-only relaxed CSP.
-- 67 passing tests covering auth, profiles, skills, seed, matching, projects, browse,
-  recommendations, applications, and the full authorization matrix.
+- 68 passing backend tests plus a Playwright browser pass through guest login → profile →
+  browse → apply → lead accept, and through filters and project creation (zero console errors).
 
 ## Planned
 
-- Phase 4: full frontend screens wired to the API.
-- Phase 5: polish, responsive/accessibility pass, final docs, smoke script.
+- Phase 5: polish, responsive/accessibility pass, screenshots, final docs, smoke script.
 - Stretch: messages, suggested teammates, email-domain restriction.

@@ -310,6 +310,23 @@ def create_project(
     return _project_detail(project, current_user, db)
 
 
+@router.get("/mine", response_model=list[ProjectCardOut])
+def my_projects(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ProjectCardOut]:
+    statement = (
+        select(Project)
+        .where(Project.owner_id == current_user.id)
+        .options(
+            selectinload(Project.members),
+            selectinload(Project.role_slots).selectinload(RoleSlot.skills),
+        )
+        .order_by(Project.created_at.desc())
+    )
+    return [_project_card(project, current_user) for project in db.scalars(statement).all()]
+
+
 @router.get("/{project_id}", response_model=ProjectDetailOut)
 def get_project(
     project_id: uuid.UUID,

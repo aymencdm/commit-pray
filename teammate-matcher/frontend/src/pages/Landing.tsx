@@ -1,4 +1,8 @@
-import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+import { errorMessage } from "../api/client";
+import { useToast } from "../components/Toast";
 
 const steps = [
   { number: 1, title: "Connect", body: "Create a profile with your skills, availability, and what motivates you." },
@@ -7,6 +11,79 @@ const steps = [
 ];
 
 export default function Landing() {
+  const { user, loading, login, signup, guest } = useAuth();
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [major, setMajor] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return <div className="grid min-h-[60vh] place-items-center text-sm text-slate-500">Loading…</div>;
+  }
+  if (user) {
+    return <Navigate to="/projects" replace />;
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    if (!email.trim()) {
+      setError("Enter your university email.");
+      return;
+    }
+    if (mode === "signup" && !name.trim()) {
+      setError("Enter your name.");
+      return;
+    }
+    if (mode === "signup" && password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (mode === "login" && !password) {
+      setError("Enter your password.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (mode === "login") {
+        await login({ email: email.trim(), password });
+      } else {
+        await signup({
+          email: email.trim(),
+          password,
+          name: name.trim(),
+          major: major.trim() || null,
+        });
+      }
+      navigate("/projects");
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGuest() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await guest();
+      navigate("/projects");
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
       <section>
@@ -38,28 +115,129 @@ export default function Landing() {
         <h2 id="student-access-title" className="text-xl font-bold text-slate-900">
           Student Access
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          The login and signup form will be wired in Phase 4.
-        </p>
-        <div className="mt-6 space-y-3">
+
+        <div className="mt-4 grid grid-cols-2 rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Login or signup">
+          {(["login", "signup"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={mode === tab}
+              onClick={() => {
+                setMode(tab);
+                setError(null);
+              }}
+              className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
+                mode === tab ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              {tab === "login" ? "Login" : "Sign up"}
+            </button>
+          ))}
+        </div>
+
+        <form className="mt-4 space-y-3" onSubmit={handleSubmit} noValidate>
+          {mode === "signup" ? (
+            <>
+              <div>
+                <label className="label" htmlFor="name">
+                  Full name
+                </label>
+                <input
+                  id="name"
+                  className="input"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="major">
+                  Major <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="major"
+                  className="input"
+                  value={major}
+                  onChange={(event) => setMajor(event.target.value)}
+                  autoComplete="organization-title"
+                />
+              </div>
+            </>
+          ) : null}
+
           <div>
             <label className="label" htmlFor="email">
               University email
             </label>
-            <input id="email" className="input" type="email" placeholder="you@university.edu" disabled />
+            <input
+              id="email"
+              className="input"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@university.edu"
+              autoComplete="email"
+              required
+            />
           </div>
+
           <div>
             <label className="label" htmlFor="password">
               Password
             </label>
-            <input id="password" className="input" type="password" placeholder="••••••••" disabled />
+            <input
+              id="password"
+              className="input"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder={mode === "signup" ? "At least 8 characters" : "••••••••"}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              required
+            />
           </div>
-          <button type="button" className="btn-primary w-full" disabled>
-            Continue
+
+          {error ? (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <button type="submit" className="btn-primary w-full" disabled={submitting}>
+            {submitting ? "Please wait…" : mode === "login" ? "Login" : "Create account"}
           </button>
-          <Link to="/projects" className="btn-secondary w-full">
+        </form>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-slate-400">
+          <span className="h-px flex-1 bg-slate-200" />
+          or
+          <span className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <button
+          type="button"
+          className="btn-secondary w-full"
+          onClick={() =>
+            toast.push("University email SSO is out of scope for this prototype.", "info")
+          }
+        >
+          Continue with university email
+        </button>
+
+        <div className="mt-3 flex items-center justify-between text-sm">
+          <button
+            type="button"
+            disabled
+            title="Password reset is out of scope for this prototype"
+            className="cursor-not-allowed text-slate-400"
+          >
+            Forgot password?
+          </button>
+          <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={handleGuest} disabled={submitting}>
             Quick Demo / Guest Login
-          </Link>
+          </button>
         </div>
       </section>
     </div>

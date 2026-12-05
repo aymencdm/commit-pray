@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Browse from "./pages/Browse";
 import Landing from "./pages/Landing";
 import MyProjects from "./pages/MyProjects";
@@ -14,11 +15,13 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/projects" element={<Browse />} />
-          <Route path="/projects/new" element={<NewProject />} />
-          <Route path="/projects/:id" element={<ProjectDetail />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/my" element={<MyProjects />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/projects" element={<Browse />} />
+            <Route path="/projects/new" element={<NewProject />} />
+            <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/my" element={<MyProjects />} />
+          </Route>
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>
       </main>

@@ -83,5 +83,24 @@ Record choices that deviate from, or fill gaps in, the specification.
 - **`GET /roles/{id}/match` returns 409 for the project owner and for non-open slots.** It is a
   read-only preview; apply stores the same computation.
 
+## Phase 4
+
+- **Added `GET /projects/mine`.** The "Projects I Lead" screen needs the owner's projects
+  including closed ones, which the browse endpoint deliberately hides. The endpoint is
+  owner-scoped and returns the same card shape as browse.
+- **JWT is stored in `localStorage`.** Simple for a prototype and survives refresh. The app
+  renders all user text as text, uses a strict CSP, and never uses `dangerouslySetInnerHTML`.
+  A production app would prefer an HttpOnly cookie plus CSRF protection.
+- **A 401 from any API call clears the token and emits a `tm:unauthorized` event.** The auth
+  context listens and drops the user, so protected routes redirect to the landing page.
+- **Search lives in both the navbar and the Browse header.** Both write the `q` query
+  parameter, so the URL remains the source of truth and results are server-filtered.
+- **TanStack Query invalidation** after mutations refreshes the affected project, applications,
+  recommended list, and browse cards rather than relying on manual state patches.
+- **Browser verification uses Playwright with the system Chromium** (`/usr/bin/chromium`) because
+  the cached browser revision did not match the npm package. The scripts live outside the repo;
+  the verified flows are listed in `STATUS.md`.
+
+
 
 

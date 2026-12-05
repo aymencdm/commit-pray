@@ -125,6 +125,17 @@ def test_non_owner_cannot_update_or_delete_project(client, auth, signup):
     assert detail.json()["role_slots"][0]["my_match"]["score"] >= 0
 
 
+def test_my_projects_lists_only_owned(client, project, signup):
+    headers, _, body, _ = project
+    response = client.get("/api/projects/mine", headers=headers)
+    assert response.status_code == 200
+    assert [project_card["id"] for project_card in response.json()] == [body["id"]]
+
+    other = signup()
+    other_headers = {"Authorization": f"Bearer {other['access_token']}"}
+    assert client.get("/api/projects/mine", headers=other_headers).json() == []
+
+
 def test_owner_can_update_and_delete_project(client, project):
     headers, _, body, _ = project
     updated = client.put(
