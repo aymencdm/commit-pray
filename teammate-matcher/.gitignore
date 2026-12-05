@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+htmlcov/
+
+# Environment and local databases
+.env
+*.db
+
+# Frontend
+node_modules/
+dist/
+*.log
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

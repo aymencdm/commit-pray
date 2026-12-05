@@ -1,0 +1,359 @@
+# Teammate Matcher
+
+A working prototype for the **OTC IdeaSprint, Challenge 02: "Finding the Right Team for a Project."**
+
+Students post projects with specific open role slots. Other students apply to a role. The platform
+computes an **explainable match score** for every applicant and shows project leads what their team
+is still missing.
+
+The application lives in [`teammate-matcher/`](teammate-matcher/).
+
+![Browse projects](teammate-matcher/docs/screenshots/02-browse.png)
+
+## Why it exists
+
+Students have project ideas but cannot build them alone. Finding collaborators through friends and
+scattered group chats makes it hard to compare skills, availability, and motivation. Teammate
+Matcher makes the search structured:
+
+- Project leads describe the project and the exact roles they still need.
+- Students apply to a specific role with a short pitch.
+- Every applicant gets a score with a human-readable explanation, not just a number.
+- Leads see a gap analysis: which role categories and required skills the current team is missing.
+
+The differentiator is the **explainable match engine plus team gap analysis**, not just a project
+board.
+
+## What works
+
+- Signup, login, and one-click guest demo access.
+- Student profiles with skills, weekly availability, motivations, and links.
+- Project posting with dynamic role slots (category, required skills, hours/week).
+- Server-side browse filters: text, skills, availability buckets, project type.
+- Explainable match scores on browse cards, role slots, and applications.
+- Team gap analysis.
+- Apply / withdraw / accept / decline, including automatic decline of competing applicants.
+- Responsive UI with loading, empty, and error states, plus toast feedback.
+
+## Screens
+
+| Landing / Auth | Browse |
+|---|---|
+| ![Landing](teammate-matcher/docs/screenshots/01-landing.png) | ![Browse](teammate-matcher/docs/screenshots/02-browse.png) |
+
+| Project detail + Quick Apply | Profile |
+|---|---|
+| ![Project detail](teammate-matcher/docs/screenshots/03-project-detail.png) | ![Profile](teammate-matcher/docs/screenshots/04-profile.png) |
+
+| My Projects & Applications | Mobile |
+|---|---|
+| ![My projects](teammate-matcher/docs/screenshots/05-my-projects.png) | ![Mobile](teammate-matcher/docs/screenshots/06-mobile-browse.png) |
+
+## Architecture
+
+```
+Browser
+  │
+  ▼
+nginx :8080
+  ├── serves the built React SPA (try_files fallback to index.html)
+  ├── adds security headers and a strict CSP
+  └── proxies /api/* ──► FastAPI :8000
+                            ├── routers/
+                            │   ├── auth, users, skills
+                            │   ├── projects, roles
+                            │   └── applications, matches
+                            ├── security.py      bcrypt, JWT, current-user dependency, rate limit
+                            ├── matching.py      pure scoring + gap analysis (no DB access)
+                            ├── schemas.py       strict Create/Update/Out Pydantic models
+                            └── SQLAlchemy 2.0 ──► SQLite at /data/app.db (named Docker volume)
+```
+
+### Backend
+
+- **FastAPI** application factory with CORS, routers, and `GET /api/health`.
+- **SQLAlchemy 2.0** typed `Mapped[]` models. All primary keys are UUIDs.
+- **SQLite** for the prototype. Tables are created with `Base.metadata.create_all` on startup;
+  Alembic is intentionally not used.
+- **Auth**: bcrypt password hashing, HS256 JWT with a 60-minute expiry, `sub` = user UUID.
+- **Authorization is relationship-based**: owner-only routes check `project.owner_id`, not a global
+  role. Other users' applications return 404 rather than leaking their existence.
+- **Matching** is a pure module so it can be unit-tested without a database.
+- **Seed script** creates 20 skills, 10 students, 15 projects, and 17 applications in all statuses.
+  It runs only when the database is empty.
+
+### Data model
+
+| Entity | Purpose |
+|---|---|
+| `User` | Student profile: email, password hash, name, major, availability, weekly hours, motivations, links, guest flag |
+| `Skill` / `UserSkill` | Skill catalogue and a student's selected skills |
+| `Project` | Owner, title, description, type, max team size, status (`active` / `full` / `closed`) |
+| `ProjectMember` | Team membership; the owner is inserted on project creation |
+| `RoleSlot` / `RoleSlotSkill` | An open role with a category, required skills, hours/week, and status |
+| `Application` | Applicant + role slot, pitch, link, status, stored score and breakdown; unique per slot/applicant |
+
+Applications target a **role slot**, not a project. Accepting an application fills that slot, adds
+the applicant as a member, auto-declines other pending applicants to the same slot, and marks the
+project `full` when no open slots remain or the team reaches `max_members`.
+
+### Matching engine
+
+`backend/app/matching.py` is pure and unit-tested:
+
+```
+skills_score       = |user_skills ∩ required_skills| / |required_skills|   (1.0 if none required)
+availability_score = min(1.0, user.weekly_hours / slot.hrs_per_week)
+motivation_score   = 1.0 if project.type in user.motivations else 0.0
+
+score = round(100 * (0.60 * skills + 0.25 * availability + 0.15 * motivation))
+```
+
+Every score returns the matched and missing skills, hours comparison, motivation flag, and a
+plain-language explanation. Gap analysis reports open role categories and required skills not
+covered by any current member.
+
+### Frontend
+
+- React 18 + Vite + TypeScript + Tailwind CSS.
+- React Router for the six screens.
+- TanStack Query for server state and mutation invalidation.
+- A small typed `fetch` wrapper in `src/api/` with token handling.
+- Auth context stores the JWT and protects routes.
+- No heavy UI kit and no `dangerouslySetInnerHTML`; user text is always rendered as text.
+
+## Repository layout
+
+```
+.
+├── README.md                       # this file
+└── teammate-matcher/
+    ├── CLAUDE.md                   # original build brief
+    ├── README.md                   # project-specific README
+    ├── docker-compose.yml
+    ├── docker-compose.dev.yml
+    ├── .env.example
+    ├── backend/
+    │   ├── Dockerfile
+    │   ├── requirements.txt
+    │   ├── app/
+    │   │   ├── main.py, config.py, db.py, models.py, schemas.py
+    │   │   ├── security.py
+    │   │   ├── matching.py
+    │   │   ├── routers/
+    │   │   └── seed.py
+    │   └── tests/
+    ├── frontend/
+    │   ├── Dockerfile
+    │   ├── nginx.conf
+    │   └── src/
+    │       ├── api/, auth/, components/, lib/, pages/
+    │       ├── App.tsx, main.tsx, types.ts
+    │       └── index.css
+    ├── docs/
+    │   ├── PROBLEM.md, STATUS.md, DECISIONS.md, DEMO_SCRIPT.md
+    │   ├── screenshots/
+    │   └── wireframes/
+    └── scripts/smoke.sh
+```
+
+## Build and run with Docker (recommended)
+
+Requirements: Docker with Compose.
+
+```bash
+cd teammate-matcher
+cp .env.example .env
+docker compose up --build
+```
+
+Open **<http://localhost:8080>**. Swagger UI is at **<http://localhost:8080/api/docs>**
+(or `/docs`, which redirects there).
+
+The backend seeds demo data automatically on an empty database. Reset everything, including the
+SQLite volume:
+
+```bash
+docker compose down -v
+```
+
+Development mode with hot reload:
+
+```bash
+cd teammate-matcher
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+Open **<http://localhost:5173>**. Vite proxies `/api` to the backend container.
+
+## Build and run without Docker
+
+### Backend (Python 3.12)
+
+```bash
+cd teammate-matcher/backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Optional: seed demo data (also safe to run repeatedly; it skips non-empty DBs)
+python -m app.seed --if-empty
+
+uvicorn app.main:app --reload --port 8000
+```
+
+The API is at <http://localhost:8000>, Swagger at <http://localhost:8000/api/docs>.
+
+Environment variables (all optional in development):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./app.db` | SQLAlchemy database URL |
+| `JWT_SECRET` | demo secret | JWT signing key; rotate for real deployments |
+| `ALLOWED_ORIGINS` | `http://localhost:8080,http://localhost:5173` | CORS allowlist |
+| `ENV` | `development` | `production` enables the shared-secret warning |
+| `RATE_LIMIT_ENABLED` | `true` | In-memory auth rate limiting |
+
+### Frontend (Node 22)
+
+```bash
+cd teammate-matcher/frontend
+npm install
+npm run dev
+```
+
+Open **<http://localhost:5173>**. The Vite dev server proxies `/api` to `http://localhost:8000`.
+
+Production build (static files only):
+
+```bash
+npm run build
+# output: dist/
+```
+
+The static build expects `/api` to be served by the same origin (nginx does this in Docker). For a
+non-Docker production setup, put `dist/` behind a reverse proxy that forwards `/api` to FastAPI.
+
+## Demo accounts
+
+All seeded accounts use the password `demo1234`.
+
+| Account | Purpose |
+|---|---|
+| `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
+| `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
+| `lina@otc.dev` | Filled profile with design + frontend skills. |
+| `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
+
+## Tests and smoke checks
+
+Backend tests (69 tests, including the authorization and accept-flow matrix):
+
+```bash
+# With Docker running:
+cd teammate-matcher
+docker compose exec backend pytest -q
+
+# Or locally:
+cd teammate-matcher/backend
+python -m pytest -q
+```
+
+Smoke test against a running stack:
+
+```bash
+cd teammate-matcher
+./scripts/smoke.sh
+# BASE_URL=http://localhost:8080 ./scripts/smoke.sh
+```
+
+The smoke script checks health, demo login, current user, skills, browse, my projects, project
+detail, recommendations, my applications, Swagger, and the `/docs` redirect.
+
+## API overview
+
+All routes are under `/api`. Full contract: <http://localhost:8080/api/docs>.
+
+```
+POST   /api/auth/signup | /login | /guest
+GET    /api/auth/me
+
+GET    /api/users/me
+PUT    /api/users/me
+PUT    /api/users/me/skills
+GET    /api/users/{id}
+
+GET    /api/skills
+POST   /api/skills
+
+GET    /api/projects
+GET    /api/projects/mine
+POST   /api/projects
+GET    /api/projects/{id}
+PUT    /api/projects/{id}
+DELETE /api/projects/{id}
+POST   /api/projects/{id}/roles
+PUT    /api/roles/{id}
+
+POST   /api/roles/{id}/apply
+GET    /api/roles/{id}/match
+GET    /api/applications/mine
+DELETE /api/applications/{id}
+GET    /api/projects/{id}/applications
+POST   /api/applications/{id}/accept
+POST   /api/applications/{id}/decline
+
+GET    /api/matches/recommended
+```
+
+## Security notes
+
+- bcrypt password hashing; passwords are never returned or logged.
+- HS256 JWT, 60-minute expiry, `sub` = user UUID.
+- Pydantic inputs use `extra="forbid"`; ownership, status, score, and `is_guest` are never
+  client-settable.
+- Owner-only routes check the project relationship; other users' applications return 404.
+- URLs are restricted to `http(s)`; all user text is rendered as text.
+- CORS uses an explicit origin allowlist.
+- nginx sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and a strict CSP.
+- Containers run as non-root users.
+- The `.env.example` JWT secret is a shared demo secret for the hackathon setup. **Rotate it for
+  any real deployment.**
+
+## Verification status
+
+- `docker compose build --no-cache` succeeds.
+- `docker compose up -d` reports the backend healthy and the frontend up.
+- **69 backend tests pass.**
+- **11 smoke checks pass.**
+- Playwright browser runs verified:
+  - guest login → profile → browse/filter → apply → lead accepts → project becomes `full`;
+  - text search, project-type filter, and project creation;
+  - Swagger UI renders;
+  - mobile layout at 390px has no horizontal overflow.
+- All browser runs reported **zero console errors**.
+
+See [`teammate-matcher/docs/STATUS.md`](teammate-matcher/docs/STATUS.md) for the current
+implemented/planned split.
+
+## Known limitations
+
+- SQLite and an in-memory rate limiter are prototype choices; production needs a shared store.
+- JWT is stored in `localStorage`; production should use an HttpOnly cookie plus CSRF protection.
+- No email verification, password reset, file uploads, or messaging.
+- Match scores are recomputed on read for browse/detail/recommended; no caching.
+- The five original wireframe images were not provided; the UI follows the written requirements.
+
+## Planned (stretch only)
+
+1. Messages between a lead and an applicant, started from an application.
+2. Suggested teammates for a lead, ranking `looking_for_team` users against open slots.
+3. University email-domain restriction via environment variable.
+
+## More documentation
+
+- [Problem statement](teammate-matcher/docs/PROBLEM.md)
+- [Implemented vs planned](teammate-matcher/docs/STATUS.md)
+- [Decisions and trade-offs](teammate-matcher/docs/DECISIONS.md)
+- [3-4 minute demo script](teammate-matcher/docs/DEMO_SCRIPT.md)
+- [Project-specific README](teammate-matcher/README.md)
