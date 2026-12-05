@@ -1,6 +1,6 @@
 # Status
 
-Last updated: Phase 2.
+Last updated: Phase 3.
 
 ## Implemented
 
@@ -27,12 +27,18 @@ Last updated: Phase 2.
 - Recommended: top 10 open slots, excluding own projects, filled/closed slots, and slots the
   user already applied to.
 - Role slots: owner-only add/edit/close, with max-member enforcement.
+- Applications: apply with stored score/breakdown, my applications, withdraw, owner applicant
+  list sorted by score, accept (single transaction with auto-decline of competing applicants),
+  and decline.
+- Business rules: owner-only accept/decline, applicant-only withdraw, 404 for other users'
+  applications, duplicate/closed/own-project apply conflicts, max-member guard, project
+  `full` transitions, and cascade deletion of a project's slots/members/applications.
 - Swagger UI at `/api/docs` with a docs-only relaxed CSP.
-- 55 passing tests (auth, profiles, skills, seed, matching, projects, browse, recommended).
+- 67 passing tests covering auth, profiles, skills, seed, matching, projects, browse,
+  recommendations, applications, and the full authorization matrix.
 
 ## Planned
 
-- Phase 3: applications, accept/decline flow, business rules, authorization tests.
 - Phase 4: full frontend screens wired to the API.
 - Phase 5: polish, responsive/accessibility pass, final docs, smoke script.
 - Stretch: messages, suggested teammates, email-domain restriction.

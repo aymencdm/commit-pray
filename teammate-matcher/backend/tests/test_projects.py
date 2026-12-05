@@ -1,6 +1,9 @@
 import uuid
 
 import pytest
+from sqlalchemy import func, select
+
+from app.models import Application, ProjectMember, RoleSlot
 
 
 def _create_skill(client, headers, name):
@@ -194,6 +197,56 @@ def test_update_role_owner_only(client, project, signup):
 
     invalid = client.put(f"/api/roles/{role_id}", headers=headers, json={"status": "filled"})
     assert invalid.status_code == 422
+
+
+def test_delete_project_cascades_slots_members_and_applications(client, project):
+    headers, _, body, _ = project
+    project_id = uuid.UUID(body["id"])
+    slot = body["role_slots"][0]
+
+    applicant = client.post(
+        "/api/auth/signup",
+        json={
+            "email": "cascade@example.com",
+            "password": "password123",
+            "name": "Cascade Applicant",
+        },
+    ).json()
+    applicant_headers = {"Authorization": f"Bearer {applicant['access_token']}"}
+    applied = client.post(
+        f"/api/roles/{slot['id']}/apply",
+        headers=applicant_headers,
+        json={"pitch": "I would like to join this project."},
+    )
+    assert applied.status_code == 201
+
+    assert client.delete(f"/api/projects/{body['id']}", headers=headers).status_code == 204
+
+    with client.app.state.SessionLocal() as db:
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(RoleSlot)
+                .where(RoleSlot.project_id == project_id)
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(ProjectMember)
+                .where(ProjectMember.project_id == project_id)
+            )
+            == 0
+        )
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(Application)
+                .where(Application.role_slot_id == uuid.UUID(slot["id"]))
+            )
+            == 0
+        )
 
 
 def test_detail_match_and_gap_update_when_owner_adds_skills(client, project):

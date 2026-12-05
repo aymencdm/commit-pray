@@ -368,3 +368,40 @@ class RecommendedSlotOut(BaseModel):
     skills: list[SkillOut]
     match: MatchBreakdown
 
+
+# ---------------------------------------------------------------------------
+# Applications
+# ---------------------------------------------------------------------------
+
+
+class ApplicationCreate(StrictModel):
+    pitch: str = Field(min_length=10, max_length=500)
+    link: HttpUrl | None = None
+
+    @field_validator("pitch")
+    @classmethod
+    def strip_pitch(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 10:
+            raise ValueError("Pitch must be at least 10 characters")
+        return value
+
+
+class ApplicationOut(BaseModel):
+    id: uuid.UUID
+    role_slot_id: uuid.UUID
+    role_title: str
+    project_id: uuid.UUID
+    project_title: str
+    applicant_id: uuid.UUID
+    pitch: str
+    link: str | None
+    status: ApplicationStatus
+    score: int
+    breakdown: MatchBreakdown
+    created_at: datetime
+
+
+class IncomingApplicationOut(ApplicationOut):
+    applicant: PublicUserOut
+

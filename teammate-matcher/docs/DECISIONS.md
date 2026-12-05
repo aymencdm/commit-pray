@@ -64,4 +64,24 @@ Record choices that deviate from, or fill gaps in, the specification.
   applied to (including withdrawn applications), because the unique application constraint
   prevents re-applying to the same slot.
 
+## Phase 3
+
+- **The application score is frozen at apply time.** `score` and `breakdown` are stored on the
+  application row. Browse/detail/recommended recompute live scores for the current user.
+- **Accept returns the updated incoming application (200), not the whole project.** The frontend
+  refetches the project after accepting. Withdraw also returns the updated application.
+- **The owner applicant list includes every status** (pending/accepted/declined/withdrawn),
+  sorted by score descending. The UI shows Accept/Decline only for pending rows.
+- **Auto-decline is scoped to the same role slot**, exactly as specified. Pending applications
+  to other slots of the project are untouched.
+- **Concurrency on SQLite:** there are no row locks. The accept flow re-checks
+  `pending` + `open` + team size inside the request, and the `ProjectMember` composite primary
+  key plus `UniqueConstraint(role_slot_id, applicant_id)` prevent duplicate rows. A losing
+  concurrent request gets 409.
+- **Withdrawing another user's application returns 404**, not 403, so the endpoint does not
+  reveal that the application exists.
+- **`GET /roles/{id}/match` returns 409 for the project owner and for non-open slots.** It is a
+  read-only preview; apply stores the same computation.
+
+
 
