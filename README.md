@@ -26,7 +26,7 @@ board.
 
 ## What works
 
-- Signup, login, and one-click guest demo access.
+- Signup, login by email or username, and one-click guest demo access.
 - Student profiles with skills, weekly availability, motivations, and links.
 - Project posting with dynamic role slots (category, required skills, hours/week).
 - Server-side browse filters: text, skills, availability buckets, project type.
@@ -237,18 +237,18 @@ non-Docker production setup, put `dist/` behind a reverse proxy that forwards `/
 
 ## Demo accounts
 
-All seeded accounts use the password `demo1234`.
+All seeded accounts use the password `demo1234`. You can log in with either the username or the email.
 
-| Account | Purpose |
-|---|---|
-| `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
-| `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
-| `lina@otc.dev` | Filled profile with design + frontend skills. |
-| `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
+| Username | Email | Purpose |
+|---|---|---|
+| `demo` | `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
+| `aisha` | `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
+| `lina` | `lina@otc.dev` | Filled profile with design + frontend skills. |
+| `omar`, `rania`, ... | `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
 
 ## Tests and smoke checks
 
-Backend tests (69 tests, including the authorization and accept-flow matrix):
+Backend tests (71 tests, including the authorization and accept-flow matrix):
 
 ```bash
 # With Docker running:
@@ -325,7 +325,7 @@ GET    /api/matches/recommended
 
 - `docker compose build --no-cache` succeeds.
 - `docker compose up -d` reports the backend healthy and the frontend up.
-- **69 backend tests pass.**
+- **71 backend tests pass.**
 - **11 smoke checks pass.**
 - Playwright browser runs verified:
   - guest login → profile → browse/filter → apply → lead accepts → project becomes `full`;

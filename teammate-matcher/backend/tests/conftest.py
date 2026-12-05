@@ -42,11 +42,19 @@ def signup(client):
         password: str = "password123",
         name: str = "Test User",
         major: str = "Computer Science",
+        username: str | None = None,
     ) -> dict:
         email = email or f"user-{uuid.uuid4().hex[:10]}@example.com"
+        username = username or f"user_{uuid.uuid4().hex[:10]}"
         response = client.post(
             "/api/auth/signup",
-            json={"email": email, "password": password, "name": name, "major": major},
+            json={
+                "email": email,
+                "username": username,
+                "password": password,
+                "name": name,
+                "major": major,
+            },
         )
         assert response.status_code == 201, response.text
         return response.json()

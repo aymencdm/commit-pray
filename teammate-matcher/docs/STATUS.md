@@ -9,8 +9,8 @@ Last updated: Phase 5 (final prototype).
 - Security headers and SPA proxy in nginx.
 - Full SQLAlchemy data model (users, skills, projects, role slots, members, applications)
   with user UUID primary keys, decimal IDs for the other entities, enums, constraints, and cascades.
-- Auth: signup, login, guest login, `/auth/me`; bcrypt hashing, HS256 JWTs,
-  generic login errors, in-memory auth rate limiting.
+- Auth: signup, login by email or username, guest login, `/auth/me`; bcrypt hashing, HS256 JWTs,
+  generic login errors, unique usernames, in-memory auth rate limiting.
 - Profiles: `GET/PUT /users/me`, skill-set replacement, public profiles without email.
 - Skills: list/search and case-insensitive custom skill creation.
 - Seed script: 20 skills, 10 students, 15 projects (2-3 role slots each), 17 applications
@@ -47,8 +47,8 @@ Last updated: Phase 5 (final prototype).
 - Swagger UI at `/api/docs` with a docs-only relaxed CSP.
 - Phase 5 polish: explicit role-category labels, closed-project guards in both API and UI,
   mobile layout verified at 390px with no horizontal overflow, screenshots in `docs/screenshots/`,
-  completed README/PROBLEM/DEMO_SCRIPT, and a 10-check `scripts/smoke.sh`.
-- Verification: **69 passing backend tests**, a 10-check smoke script, and a Playwright browser
+  completed README/PROBLEM/DEMO_SCRIPT, and an 11-check `scripts/smoke.sh`.
+- Verification: **71 passing backend tests**, an 11-check smoke script, and a Playwright browser
   run through the full demo (guest login → profile → browse/filter → apply → lead accept →
   project becomes full), with zero console errors.
 

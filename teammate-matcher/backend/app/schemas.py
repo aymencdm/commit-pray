@@ -37,6 +37,7 @@ def _check_password_bytes(value: str) -> str:
 
 class SignupRequest(StrictModel):
     email: EmailStr
+    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")
     password: str = Field(min_length=8, max_length=128)
     name: str = Field(min_length=1, max_length=100)
     major: str | None = Field(default=None, max_length=120)
@@ -45,6 +46,13 @@ class SignupRequest(StrictModel):
     @classmethod
     def normalize_email(cls, value: str) -> str:
         return _normalize_email(value)
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def normalize_username(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
     @field_validator("password")
     @classmethod
@@ -61,13 +69,21 @@ class SignupRequest(StrictModel):
 
 
 class LoginRequest(StrictModel):
-    email: EmailStr
+    # `identifier` accepts either an email or a username. `email` is kept as a
+    # backwards-compatible alias for existing clients.
+    identifier: str | None = Field(default=None, min_length=1, max_length=255)
+    email: str | None = Field(default=None, min_length=1, max_length=255)
     password: str = Field(min_length=1, max_length=128)
 
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: str) -> str:
-        return _normalize_email(value)
+    @model_validator(mode="after")
+    def require_exactly_one_identifier(self) -> "LoginRequest":
+        if bool(self.identifier) == bool(self.email):
+            raise ValueError("Provide exactly one of identifier or email")
+        return self
+
+    @property
+    def login_identifier(self) -> str:
+        return (self.identifier or self.email or "").strip().lower()
 
     @field_validator("password")
     @classmethod
@@ -96,6 +112,7 @@ class SkillCreate(StrictModel):
 class UserOut(ORMModel):
     id: uuid.UUID
     email: EmailStr
+    username: str
     name: str
     major: str | None
     avatar_url: str | None
@@ -113,6 +130,7 @@ class PublicUserOut(ORMModel):
     """Public profile: deliberately excludes email and password_hash."""
 
     id: uuid.UUID
+    username: str
     name: str
     major: str | None
     avatar_url: str | None

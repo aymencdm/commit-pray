@@ -69,6 +69,7 @@ def test_public_profile_hides_private_fields(client, auth, signup):
     assert response.status_code == 200
     body = response.json()
     assert body["name"] == "Other Student"
+    assert body["username"]
     assert "email" not in body
     assert "password_hash" not in body
     assert "is_guest" not in body

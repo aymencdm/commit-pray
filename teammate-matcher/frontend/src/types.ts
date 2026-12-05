@@ -34,6 +34,7 @@ export interface Skill {
 export interface User {
   id: UserId;
   email: string;
+  username: string;
   name: string;
   major: string | null;
   avatar_url: string | null;
@@ -49,6 +50,7 @@ export interface User {
 
 export interface PublicUser {
   id: UserId;
+  username: string;
   name: string;
   major: string | null;
   avatar_url: string | null;
@@ -170,13 +172,14 @@ export interface RecommendedSlot {
 
 export interface SignupInput {
   email: string;
+  username: string;
   password: string;
   name: string;
   major?: string | null;
 }
 
 export interface LoginInput {
-  email: string;
+  identifier: string;
   password: string;
 }
 

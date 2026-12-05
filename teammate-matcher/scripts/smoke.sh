@@ -32,14 +32,14 @@ check GET /api/health 200
 
 LOGIN_RESPONSE="$(curl -sS -X POST "$BASE_URL/api/auth/login" \
   -H 'content-type: application/json' \
-  -d '{"email":"demo@otc.dev","password":"demo1234"}')"
+  -d '{"identifier":"demo@otc.dev","password":"demo1234"}')"
 
 TOKEN="$(printf '%s' "$LOGIN_RESPONSE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')"
 if [[ -z "$TOKEN" ]]; then
   echo "FAIL  demo login returned no token"
   exit 1
 fi
-echo "ok    POST /api/auth/login (demo@otc.dev)"
+echo "ok    POST /api/auth/login (demo@otc.dev by email)"
 checks=$((checks + 1))
 
 AUTH=(-H "Authorization: Bearer $TOKEN")

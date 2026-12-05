@@ -1,7 +1,7 @@
 """Authentication endpoints: signup, login, guest access, current user."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -36,11 +36,22 @@ def _token_response(user: User, settings) -> TokenResponse:
 def signup(payload: SignupRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
     settings = request.app.state.settings
 
-    if db.scalar(select(User).where(User.email == payload.email)) is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+    if (
+        db.scalar(
+            select(User).where(
+                or_(User.email == payload.email, User.username == payload.username)
+            )
+        )
+        is not None
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email or username already registered",
+        )
 
     user = User(
         email=payload.email,
+        username=payload.username,
         password_hash=hash_password(payload.password, settings.bcrypt_rounds),
         name=payload.name,
         major=payload.major,
@@ -51,7 +62,8 @@ def signup(payload: SignupRequest, request: Request, db: Session = Depends(get_d
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Email already registered"
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email or username already registered",
         ) from None
 
     db.refresh(user)
@@ -65,13 +77,16 @@ def signup(payload: SignupRequest, request: Request, db: Session = Depends(get_d
 )
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
     settings = request.app.state.settings
-    user = db.scalar(select(User).where(User.email == payload.email))
+    identifier = payload.login_identifier
+    user = db.scalar(
+        select(User).where(or_(User.email == identifier, User.username == identifier))
+    )
 
-    # Always run bcrypt, even for unknown emails, to avoid a timing oracle.
+    # Always run bcrypt, even for unknown emails/usernames, to avoid a timing oracle.
     if not verify_password_or_dummy(payload.password, user):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
+            detail="Invalid email, username, or password",
         )
 
     assert user is not None

@@ -116,7 +116,7 @@ Record choices that deviate from, or fill gaps in, the specification.
 - **The demo's `full` transition uses Esports Tournament App.** Its Frontend slot is seeded as
   accepted, leaving one Backend slot; accepting the demo student reaches `max_members` and closes
   the last slot, so the project becomes `full` during the walkthrough.
-- **Final verification:** clean `docker compose build --no-cache`, `down -v`, `up -d`, 69 backend
+- **Final verification:** clean `docker compose build --no-cache`, `down -v`, `up -d`, 71 backend
   tests, the smoke script, and the Playwright demo flow (including the full transition) all pass.
 - **Skill names use SQLite `NOCASE` collation** so the unique constraint is case-insensitive at
   the database level, not just in the endpoint's duplicate check. This is SQLite-specific and
@@ -144,3 +144,16 @@ Record choices that deviate from, or fill gaps in, the specification.
 
 
 
+
+## Username login
+
+- `User.username` is unique with SQLite `NOCASE` collation, stored lowercase, 3-30 characters from
+  `[A-Za-z0-9_.-]`. The display `name` remains separate and is not used for login.
+- Signup now requires both `username` and `email`.
+- Login accepts `identifier` (an email or a username). The old `email` field is kept as a
+  backwards-compatible alias, but the frontend sends `identifier`.
+- Public profiles expose `username` but still exclude `email`.
+- Seeded usernames: `demo`, `aisha`, `omar`, `lina`, `youssef`, `sara`, `mehdi`, `nour`, `karim`,
+  `rania`.
+- Existing SQLite volumes must be reset after adding the column:
+  `docker compose down -v && docker compose up -d`.

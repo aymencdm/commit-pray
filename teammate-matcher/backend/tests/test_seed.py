@@ -35,7 +35,9 @@ def test_seed_database(tmp_path):
 
         demo = db.scalar(select(User).where(User.email == GUEST_EMAIL))
         assert demo is not None
+        assert demo.username == "demo"
         assert demo.is_guest is True
+        assert db.scalar(select(func.count(func.distinct(User.username)))) == 10
         assert verify_password("demo1234", demo.password_hash)
 
         projects = db.scalars(select(Project)).all()

@@ -10,7 +10,7 @@ is still missing.
 
 ## What works
 
-- Signup, login, and one-click guest demo access.
+- Signup, login by email or username, and one-click guest demo access.
 - Student profiles with skills, weekly availability, and motivations.
 - Project posting with dynamic role slots (category, required skills, hours/week).
 - Server-side browse filters: text, skills, availability buckets, and project type.
@@ -37,14 +37,14 @@ docker compose down -v
 
 ## Demo accounts
 
-All seeded accounts use the password `demo1234`.
+All seeded accounts use the password `demo1234`. You can log in with either the username or the email.
 
-| Account | Purpose |
-|---|---|
-| `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
-| `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
-| `lina@otc.dev` | Filled profile with design + frontend skills (useful for match screenshots). |
-| `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
+| Username | Email | Purpose |
+|---|---|---|
+| `demo` | `demo@otc.dev` | Guest / demo student. Empty profile, use this to try the full flow. |
+| `aisha` | `lead@otc.dev` | Aisha Rahman. Leads Campus Ride Share and Esports Tournament App. |
+| `lina` | `lina@otc.dev` | Filled profile with design + frontend skills (useful for match screenshots). |
+| `omar`, `rania`, ... | `omar@otc.dev`, `rania@otc.dev`, ... | Other seeded students and applicants. |
 
 ## Screens
 
@@ -91,7 +91,7 @@ npm run dev
 
 ## Tests and smoke checks
 
-Backend tests (69 tests):
+Backend tests (71 tests):
 
 ```bash
 docker compose exec backend pytest -q

@@ -217,6 +217,7 @@ def test_delete_project_cascades_slots_members_and_applications(client, project)
         "/api/auth/signup",
         json={
             "email": "cascade@example.com",
+            "username": "cascade",
             "password": "password123",
             "name": "Cascade Applicant",
         },
@@ -263,7 +264,7 @@ def test_detail_match_and_gap_update_when_owner_adds_skills(client, project):
 
     # Another student sees a computed match on each open slot.
     other = client.post("/api/auth/signup", json={
-        "email": "viewer@example.com", "password": "password123", "name": "Viewer"
+        "email": "viewer@example.com", "username": "viewer", "password": "password123", "name": "Viewer"
     }).json()
     other_headers = {"Authorization": f"Bearer {other['access_token']}"}
     detail = client.get(f"/api/projects/{body['id']}", headers=other_headers)

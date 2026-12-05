@@ -105,7 +105,7 @@ export default function Profile() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Profile</h1>
           <p className="text-sm text-slate-600">
-            {user.email}
+            @{user.username} · {user.email}
             {user.is_guest ? " · demo guest account" : ""}
           </p>
         </div>

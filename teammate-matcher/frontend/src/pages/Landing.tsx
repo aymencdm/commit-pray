@@ -16,7 +16,9 @@ export default function Landing() {
   const toast = useToast();
 
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [major, setMajor] = useState("");
@@ -34,8 +36,16 @@ export default function Landing() {
     event.preventDefault();
     setError(null);
 
-    if (!email.trim()) {
+    if (mode === "login" && !identifier.trim()) {
+      setError("Enter your email or username.");
+      return;
+    }
+    if (mode === "signup" && !email.trim()) {
       setError("Enter your university email.");
+      return;
+    }
+    if (mode === "signup" && !/^[A-Za-z0-9_.-]{3,30}$/.test(username.trim())) {
+      setError("Username must be 3-30 characters: letters, numbers, dot, dash, or underscore.");
       return;
     }
     if (mode === "signup" && !name.trim()) {
@@ -54,10 +64,11 @@ export default function Landing() {
     setSubmitting(true);
     try {
       if (mode === "login") {
-        await login({ email: email.trim(), password });
+        await login({ identifier: identifier.trim(), password });
       } else {
         await signup({
           email: email.trim(),
+          username: username.trim().toLowerCase(),
           password,
           name: name.trim(),
           major: major.trim() || null,
@@ -140,6 +151,22 @@ export default function Landing() {
           {mode === "signup" ? (
             <>
               <div>
+                <label className="label" htmlFor="username">
+                  Username
+                </label>
+                <input
+                  id="username"
+                  className="input"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  placeholder="e.g. omar_h"
+                  autoComplete="username"
+                  minLength={3}
+                  maxLength={30}
+                  required
+                />
+              </div>
+              <div>
                 <label className="label" htmlFor="name">
                   Full name
                 </label>
@@ -167,21 +194,39 @@ export default function Landing() {
             </>
           ) : null}
 
-          <div>
-            <label className="label" htmlFor="email">
-              University email
-            </label>
-            <input
-              id="email"
-              className="input"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@university.edu"
-              autoComplete="email"
-              required
-            />
-          </div>
+          {mode === "signup" ? (
+            <div>
+              <label className="label" htmlFor="email">
+                University email
+              </label>
+              <input
+                id="email"
+                className="input"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@university.edu"
+                autoComplete="email"
+                required
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="label" htmlFor="identifier">
+                Email or username
+              </label>
+              <input
+                id="identifier"
+                className="input"
+                type="text"
+                value={identifier}
+                onChange={(event) => setIdentifier(event.target.value)}
+                placeholder="you@university.edu or username"
+                autoComplete="username"
+                required
+              />
+            </div>
+          )}
 
           <div>
             <label className="label" htmlFor="password">

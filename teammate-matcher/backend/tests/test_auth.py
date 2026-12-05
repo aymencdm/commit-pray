@@ -15,6 +15,7 @@ def test_signup_returns_token_and_user(client):
         "/api/auth/signup",
         json={
             "email": "New.Student@Example.COM",
+            "username": "New.Student",
             "password": "password123",
             "name": "New Student",
             "major": "Data Science",
@@ -25,22 +26,31 @@ def test_signup_returns_token_and_user(client):
     assert body["token_type"] == "bearer"
     assert body["access_token"]
     assert body["user"]["email"] == "new.student@example.com"
+    assert body["user"]["username"] == "new.student"
     assert body["user"]["is_guest"] is False
     assert "password_hash" not in body["user"]
     assert "password" not in body["user"]
 
 
 def test_signup_duplicate_email_returns_409(client):
-    payload = {"email": "dupe@example.com", "password": "password123", "name": "Dupe"}
-    assert client.post("/api/auth/signup", json=payload).status_code == 201
-    response = client.post("/api/auth/signup", json=payload)
+    first = {"email": "dupe@example.com", "username": "dupe_one", "password": "password123", "name": "Dupe"}
+    second = {"email": "dupe@example.com", "username": "dupe_two", "password": "password123", "name": "Dupe"}
+    assert client.post("/api/auth/signup", json=first).status_code == 201
+    response = client.post("/api/auth/signup", json=second)
     assert response.status_code == 409
+
+
+def test_signup_duplicate_username_returns_409(client):
+    first = {"email": "one@example.com", "username": "same_name", "password": "password123", "name": "One"}
+    second = {"email": "two@example.com", "username": "SAME_NAME", "password": "password123", "name": "Two"}
+    assert client.post("/api/auth/signup", json=first).status_code == 201
+    assert client.post("/api/auth/signup", json=second).status_code == 409
 
 
 def test_signup_rejects_short_password(client):
     response = client.post(
         "/api/auth/signup",
-        json={"email": "short@example.com", "password": "short", "name": "Short"},
+        json={"email": "short@example.com", "username": "short", "password": "short", "name": "Short"},
     )
     assert response.status_code == 422
 
@@ -50,6 +60,7 @@ def test_signup_rejects_extra_fields(client):
         "/api/auth/signup",
         json={
             "email": "extra@example.com",
+            "username": "extra",
             "password": "password123",
             "name": "Extra",
             "is_guest": True,
@@ -63,7 +74,17 @@ def test_login_success(client, signup):
     data = signup(email="login@example.com", password="password123")
     response = client.post(
         "/api/auth/login",
-        json={"email": "LOGIN@example.com", "password": "password123"},
+        json={"identifier": "LOGIN@example.com", "password": "password123"},
+    )
+    assert response.status_code == 200
+    assert response.json()["user"]["id"] == data["user"]["id"]
+
+
+def test_login_with_username(client, signup):
+    data = signup(email="username-login@example.com", password="password123")
+    response = client.post(
+        "/api/auth/login",
+        json={"identifier": data["user"]["username"], "password": "password123"},
     )
     assert response.status_code == 200
     assert response.json()["user"]["id"] == data["user"]["id"]
@@ -73,19 +94,19 @@ def test_login_wrong_password_is_generic(client, signup):
     signup(email="wrong@example.com", password="password123")
     response = client.post(
         "/api/auth/login",
-        json={"email": "wrong@example.com", "password": "not-the-password"},
+        json={"identifier": "wrong@example.com", "password": "not-the-password"},
     )
     assert response.status_code == 401
-    assert response.json()["detail"] == "Invalid email or password"
+    assert response.json()["detail"] == "Invalid email, username, or password"
 
 
 def test_login_unknown_email_is_generic(client):
     response = client.post(
         "/api/auth/login",
-        json={"email": "nobody@example.com", "password": "password123"},
+        json={"identifier": "nobody@example.com", "password": "password123"},
     )
     assert response.status_code == 401
-    assert response.json()["detail"] == "Invalid email or password"
+    assert response.json()["detail"] == "Invalid email, username, or password"
 
 
 def test_guest_login_creates_demo_user(client):
@@ -93,6 +114,7 @@ def test_guest_login_creates_demo_user(client):
     assert response.status_code == 200
     body = response.json()
     assert body["user"]["email"] == "demo@otc.dev"
+    assert body["user"]["username"] == "demo"
     assert body["user"]["is_guest"] is True
 
     me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"})
