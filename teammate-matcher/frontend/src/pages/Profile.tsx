@@ -29,14 +29,12 @@ export default function Profile() {
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const skillsQuery = useQuery({
-    queryKey: ["skills"],
-    queryFn: () => api.listSkills(),
-  });
   const categoriesQuery = useQuery({
     queryKey: ["skill-categories"],
     queryFn: () => api.listSkillCategories(),
   });
+  const categories = categoriesQuery.data ?? [];
+  const allSkills = categories.flatMap((category) => category.skills);
 
   useEffect(() => {
     if (!user) return;
@@ -78,6 +76,7 @@ export default function Profile() {
 
   async function createSkill(nameToCreate: string): Promise<Skill> {
     const skill = await api.createSkill(nameToCreate);
+    await queryClient.invalidateQueries({ queryKey: ["skill-categories"] });
     await queryClient.invalidateQueries({ queryKey: ["skills"] });
     return skill;
   }
@@ -238,7 +237,8 @@ export default function Profile() {
             Add individual subskills, including new ones created by an admin.
           </p>
           <SkillSelector
-            skills={skillsQuery.data ?? []}
+            skills={allSkills}
+            categories={categories}
             selectedIds={selectedSkillIds}
             onChange={setSelectedSkillIds}
             onCreate={createSkill}

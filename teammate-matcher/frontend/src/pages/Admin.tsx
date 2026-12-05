@@ -104,8 +104,10 @@ function CategoryCard({ category }: { category: SkillCategory }) {
   const [skillName, setSkillName] = useState("");
   const [editing, setEditing] = useState(false);
 
-  const invalidate = () =>
+  const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["skill-categories"] });
+    void queryClient.invalidateQueries({ queryKey: ["skills"] });
+  };
 
   const renameMutation = useMutation({
     mutationFn: () => api.adminUpdateCategory(category.id, name.trim()),
@@ -331,6 +333,7 @@ export default function Admin() {
     onSuccess: () => {
       setNewCategory("");
       void queryClient.invalidateQueries({ queryKey: ["skill-categories"] });
+      void queryClient.invalidateQueries({ queryKey: ["skills"] });
       toast.push("Category created.", "success");
     },
     onError: (error) => toast.push(errorMessage(error), "error"),

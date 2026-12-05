@@ -39,8 +39,8 @@ Last updated: Phase 5 (final prototype).
 - Full frontend:
   - Landing/auth with Login/Signup tabs, inline errors, guest login, disabled forgot-password.
   - Shared responsive navbar with search, Post Project, profile, and logout.
-  - Profile: avatar, basics, availability, weekly hours, skill categories, subskill chips +
-    custom tags, motivation cards, portfolio/GitHub links, save feedback.
+  - Profile: avatar, basics, availability, weekly hours, skill categories, category-grouped
+    subskill dropdown + custom tags, motivation cards, portfolio/GitHub links, save feedback.
   - Browse: filter sidebar (skills, hours, type), text search, match-score cards, profile panel,
     loading skeletons, empty and error states.
   - Project detail: team, gap analysis, role slots, Quick Role Apply with pitch counter,

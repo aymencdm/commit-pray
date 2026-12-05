@@ -43,10 +43,12 @@ export default function NewProject() {
   const [slots, setSlots] = useState<SlotDraft[]>([newSlot()]);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const skillsQuery = useQuery({
-    queryKey: ["skills"],
-    queryFn: () => api.listSkills(),
+  const categoriesQuery = useQuery({
+    queryKey: ["skill-categories"],
+    queryFn: () => api.listSkillCategories(),
   });
+  const categories = categoriesQuery.data ?? [];
+  const allSkills = categories.flatMap((category) => category.skills);
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -77,6 +79,7 @@ export default function NewProject() {
 
   async function createSkill(name: string): Promise<Skill> {
     const skill = await api.createSkill(name);
+    await queryClient.invalidateQueries({ queryKey: ["skill-categories"] });
     await queryClient.invalidateQueries({ queryKey: ["skills"] });
     return skill;
   }
@@ -276,7 +279,8 @@ export default function NewProject() {
                   <div>
                     <SkillSelector
                       label={`Required skills for role ${index + 1}`}
-                      skills={skillsQuery.data ?? []}
+                      skills={allSkills}
+                      categories={categories}
                       selectedIds={slot.skill_ids}
                       onChange={(ids) => updateSlot(slot.key, { skill_ids: ids })}
                       onCreate={createSkill}

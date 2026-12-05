@@ -1,14 +1,16 @@
 import { useState } from "react";
-import type { Skill } from "../types";
+import type { Skill, SkillCategory } from "../types";
 
 export default function SkillSelector({
   skills,
+  categories = [],
   selectedIds,
   onChange,
   onCreate,
   label = "Skills",
 }: {
   skills: Skill[];
+  categories?: SkillCategory[];
   selectedIds: number[];
   onChange: (ids: number[]) => void;
   onCreate?: (name: string) => Promise<Skill>;
@@ -95,11 +97,24 @@ export default function SkillSelector({
           }}
         >
           <option value="">Add an existing skill…</option>
-          {available.map((skill) => (
-            <option key={skill.id} value={skill.id}>
-              {skill.name}
-            </option>
-          ))}
+          {(categories.length > 0
+            ? categories
+            : [{ id: 0, name: "All skills", skills: available }]
+          ).map((category) => {
+            const categorySkills = category.skills.filter((skill) =>
+              available.some((availableSkill) => availableSkill.id === skill.id),
+            );
+            if (categorySkills.length === 0) return null;
+            return (
+              <optgroup key={category.id} label={category.name}>
+                {categorySkills.map((skill) => (
+                  <option key={skill.id} value={skill.id}>
+                    {skill.name}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
         </select>
 
         {onCreate ? (

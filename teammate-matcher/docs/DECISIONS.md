@@ -181,6 +181,10 @@ Record choices that deviate from, or fill gaps in, the specification.
   subskills count automatically. Explicit `UserSkill` selections still work.
 - **User-created custom tags go to the "Other" category.** This preserves the quick "Add Skill
   Tag +" flow without letting students create taxonomy categories.
+- **Skill dropdowns are grouped by admin category.** Profile and Post Project use the same
+  `/skill-categories` payload the admin edits, so a subskill added by an admin appears under its
+  category immediately (for example, `Cloud → AWS`). Admin taxonomy mutations invalidate both
+  `skill-categories` and the flat `skills` query.
 - **Admin list counts** include managed projects and involved projects; the detail endpoint loads
   the full project summaries for the dropdown.
 - **Existing SQLite volumes must be reset** after adding roles, archive flags, categories, and
