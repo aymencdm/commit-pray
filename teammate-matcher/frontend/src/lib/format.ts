@@ -7,6 +7,14 @@ export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   research: "Research",
 };
 
+// Colors per project type: label text, and the gradient strip on project cards.
+export const PROJECT_TYPE_STYLES: Record<ProjectType, { text: string; strip: string }> = {
+  hackathon: { text: "text-violet-600", strip: "from-violet-500 to-fuchsia-400" },
+  class_project: { text: "text-sky-600", strip: "from-sky-500 to-cyan-400" },
+  startup: { text: "text-amber-600", strip: "from-amber-500 to-orange-400" },
+  research: { text: "text-emerald-600", strip: "from-emerald-500 to-teal-400" },
+};
+
 export const PROJECT_TYPES: ProjectType[] = [
   "hackathon",
   "class_project",

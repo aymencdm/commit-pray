@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import AdminRoute from "./components/AdminRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -12,10 +12,12 @@ import Profile from "./pages/Profile";
 import ProjectDetail from "./pages/ProjectDetail";
 
 export default function App() {
+  const location = useLocation();
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
+        <div key={location.pathname} className="animate-fade-in-up motion-reduce:animate-none">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route element={<ProtectedRoute />}>
@@ -31,6 +33,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>
+        </div>
       </main>
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
         Teammate Matcher · OTC IdeaSprint prototype

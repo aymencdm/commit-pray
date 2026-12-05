@@ -1,5 +1,5 @@
 import type { MatchBreakdown } from "../types";
-import { scoreClasses } from "../lib/format";
+import ScoreRing from "./ScoreRing";
 
 export default function MatchBreakdownPanel({
   match,
@@ -11,13 +11,7 @@ export default function MatchBreakdownPanel({
   return (
     <section className="card p-4" aria-label={title}>
       <div className="flex items-center gap-3">
-        <div
-          className={`grid h-14 w-14 place-items-center rounded-full border text-lg font-black ${scoreClasses(
-            match.score,
-          )}`}
-        >
-          {match.score}
-        </div>
+        <ScoreRing score={match.score} size={64} />
         <div>
           <h3 className="text-sm font-bold text-slate-900">{title}</h3>
           <p className="text-xs text-slate-500">out of 100</p>

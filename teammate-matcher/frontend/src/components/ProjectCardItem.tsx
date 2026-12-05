@@ -1,14 +1,16 @@
 import { Link } from "react-router-dom";
 import type { ProjectCard } from "../types";
-import { PROJECT_TYPE_LABELS, scoreClasses } from "../lib/format";
+import { PROJECT_TYPE_LABELS, PROJECT_TYPE_STYLES } from "../lib/format";
+import ScoreRing from "./ScoreRing";
 import StatusBadge from "./StatusBadge";
 
 export default function ProjectCardItem({ project }: { project: ProjectCard }) {
   return (
-    <article className="card flex flex-col p-5">
+    <article className="card relative flex flex-col overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10">
+      <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${PROJECT_TYPE_STYLES[project.type].strip}`} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">
+          <p className={`text-xs font-semibold uppercase tracking-wide ${PROJECT_TYPE_STYLES[project.type].text}`}>
             {PROJECT_TYPE_LABELS[project.type]}
           </p>
           <h2 className="mt-1 truncate text-lg font-bold text-slate-900">
@@ -18,14 +20,8 @@ export default function ProjectCardItem({ project }: { project: ProjectCard }) {
           </h2>
         </div>
         {project.best_match ? (
-          <div
-            className={`grid h-14 w-14 shrink-0 place-items-center rounded-full border text-center ${scoreClasses(
-              project.best_match.score,
-            )}`}
-            title={`Best match: ${project.best_match.role_title}`}
-          >
-            <span className="text-base font-black leading-none">{project.best_match.score}</span>
-            <span className="text-[10px] font-semibold uppercase">match</span>
+          <div title={`Best match: ${project.best_match.role_title}`}>
+            <ScoreRing score={project.best_match.score} label="match" />
           </div>
         ) : null}
       </div>
