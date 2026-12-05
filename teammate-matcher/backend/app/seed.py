@@ -31,7 +31,7 @@ GUEST_PASSWORD = "demo1234"
 
 
 def _uid(number: int) -> uuid.UUID:
-    """Deterministic, v4-formatted UUIDs keep demo links stable across resets."""
+    """Deterministic v4-formatted UUIDs for user accounts (stable across resets)."""
     return uuid.UUID(f"{number:08d}-0000-4000-8000-{number:012d}")
 
 
@@ -186,7 +186,7 @@ USERS = [
 PROJECTS = [
     {
         "key": "p1",
-        "id": _uid(201),
+        "id": 201,
         "owner": "lead",
         "title": "Campus Ride Share",
         "type": ProjectType.startup,
@@ -200,7 +200,7 @@ PROJECTS = [
     },
     {
         "key": "p2",
-        "id": _uid(202),
+        "id": 202,
         "owner": "student1",
         "title": "AI Study Buddy",
         "type": ProjectType.hackathon,
@@ -213,7 +213,7 @@ PROJECTS = [
     },
     {
         "key": "p3",
-        "id": _uid(203),
+        "id": 203,
         "owner": "student2",
         "title": "Course Planner",
         "type": ProjectType.class_project,
@@ -226,7 +226,7 @@ PROJECTS = [
     },
     {
         "key": "p4",
-        "id": _uid(204),
+        "id": 204,
         "owner": "student3",
         "title": "Robotics Line Follower",
         "type": ProjectType.research,
@@ -239,7 +239,7 @@ PROJECTS = [
     },
     {
         "key": "p5",
-        "id": _uid(205),
+        "id": 205,
         "owner": "student4",
         "title": "Startup Landing Page",
         "type": ProjectType.startup,
@@ -252,7 +252,7 @@ PROJECTS = [
     },
     {
         "key": "p6",
-        "id": _uid(206),
+        "id": 206,
         "owner": "student5",
         "title": "Data Viz Dashboard",
         "type": ProjectType.class_project,
@@ -265,7 +265,7 @@ PROJECTS = [
     },
     {
         "key": "p7",
-        "id": _uid(207),
+        "id": 207,
         "owner": "student6",
         "title": "Hackathon Health Tracker",
         "type": ProjectType.hackathon,
@@ -278,7 +278,7 @@ PROJECTS = [
     },
     {
         "key": "p8",
-        "id": _uid(208),
+        "id": 208,
         "owner": "student7",
         "title": "Research Paper Assistant",
         "type": ProjectType.research,
@@ -291,7 +291,7 @@ PROJECTS = [
     },
     {
         "key": "p9",
-        "id": _uid(209),
+        "id": 209,
         "owner": "student8",
         "title": "Campus Marketplace",
         "type": ProjectType.startup,
@@ -304,7 +304,7 @@ PROJECTS = [
     },
     {
         "key": "p10",
-        "id": _uid(210),
+        "id": 210,
         "owner": "student5",
         "title": "Smart Attendance",
         "type": ProjectType.class_project,
@@ -317,7 +317,7 @@ PROJECTS = [
     },
     {
         "key": "p11",
-        "id": _uid(211),
+        "id": 211,
         "owner": "student8",
         "title": "Open Source Doc Bot",
         "type": ProjectType.research,
@@ -330,7 +330,7 @@ PROJECTS = [
     },
     {
         "key": "p12",
-        "id": _uid(212),
+        "id": 212,
         "owner": "lead",
         "title": "Esports Tournament App",
         "type": ProjectType.hackathon,
@@ -343,7 +343,7 @@ PROJECTS = [
     },
     {
         "key": "p13",
-        "id": _uid(213),
+        "id": 213,
         "owner": "student2",
         "title": "Sustainability Tracker",
         "type": ProjectType.startup,
@@ -356,7 +356,7 @@ PROJECTS = [
     },
     {
         "key": "p14",
-        "id": _uid(214),
+        "id": 214,
         "owner": "student3",
         "title": "Voice Notes App",
         "type": ProjectType.class_project,
@@ -369,7 +369,7 @@ PROJECTS = [
     },
     {
         "key": "p15",
-        "id": _uid(215),
+        "id": 215,
         "owner": "student4",
         "title": "Archived Weather Project",
         "type": ProjectType.research,
@@ -385,7 +385,7 @@ PROJECTS = [
 
 APPLICATIONS = [
     {
-        "id": _uid(501),
+        "id": 501,
         "project": "p1",
         "slot": 0,
         "applicant": "student1",
@@ -394,7 +394,7 @@ APPLICATIONS = [
         "link": "https://github.com/omarhaddad",
     },
     {
-        "id": _uid(502),
+        "id": 502,
         "project": "p1",
         "slot": 1,
         "applicant": "student2",
@@ -403,7 +403,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(503),
+        "id": 503,
         "project": "p2",
         "slot": 0,
         "applicant": "student3",
@@ -412,7 +412,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(504),
+        "id": 504,
         "project": "p3",
         "slot": 0,
         "applicant": "student4",
@@ -421,7 +421,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(505),
+        "id": 505,
         "project": "p3",
         "slot": 1,
         "applicant": "student5",
@@ -430,7 +430,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(506),
+        "id": 506,
         "project": "p4",
         "slot": 0,
         "applicant": "student6",
@@ -439,7 +439,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(507),
+        "id": 507,
         "project": "p5",
         "slot": 1,
         "applicant": "student7",
@@ -448,7 +448,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(508),
+        "id": 508,
         "project": "p7",
         "slot": 1,
         "applicant": "student8",
@@ -457,7 +457,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(509),
+        "id": 509,
         "project": "p7",
         "slot": 0,
         "applicant": "student7",
@@ -466,7 +466,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(510),
+        "id": 510,
         "project": "p8",
         "slot": 1,
         "applicant": "student4",
@@ -475,7 +475,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(511),
+        "id": 511,
         "project": "p9",
         "slot": 1,
         "applicant": "student2",
@@ -484,7 +484,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(512),
+        "id": 512,
         "project": "p10",
         "slot": 1,
         "applicant": "student1",
@@ -493,7 +493,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(513),
+        "id": 513,
         "project": "p11",
         "slot": 1,
         "applicant": "student4",
@@ -502,7 +502,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(514),
+        "id": 514,
         "project": "p12",
         "slot": 0,
         "applicant": "student5",
@@ -511,7 +511,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(515),
+        "id": 515,
         "project": "p13",
         "slot": 1,
         "applicant": "student6",
@@ -520,7 +520,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(516),
+        "id": 516,
         "project": "p14",
         "slot": 0,
         "applicant": "student7",
@@ -529,7 +529,7 @@ APPLICATIONS = [
         "link": None,
     },
     {
-        "id": _uid(517),
+        "id": 517,
         "project": "p14",
         "slot": 1,
         "applicant": "student8",
@@ -624,7 +624,7 @@ def seed_database(
 
         skills: dict[str, Skill] = {}
         for index, name in enumerate(SKILL_NAMES, start=1):
-            skill = Skill(id=_uid(100 + index), name=name, is_custom=False)
+            skill = Skill(id=index, name=name, is_custom=False)
             db.add(skill)
             skills[name] = skill
         db.flush()

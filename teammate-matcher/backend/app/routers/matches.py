@@ -1,6 +1,5 @@
 """Match endpoints: recommended slots and a single role breakdown."""
 
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -61,7 +60,7 @@ def recommended_slots(
 
 @router.get("/roles/{role_id}/match", response_model=MatchBreakdown)
 def match_for_role(
-    role_id: uuid.UUID,
+    role_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MatchBreakdown:

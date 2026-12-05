@@ -8,13 +8,13 @@ Last updated: Phase 5 (final prototype).
 - Docker Compose stack (backend + frontend + named SQLite volume), dev override.
 - Security headers and SPA proxy in nginx.
 - Full SQLAlchemy data model (users, skills, projects, role slots, members, applications)
-  with UUID primary keys, enums, constraints, and cascades.
+  with user UUID primary keys, decimal IDs for the other entities, enums, constraints, and cascades.
 - Auth: signup, login, guest login, `/auth/me`; bcrypt hashing, HS256 JWTs,
   generic login errors, in-memory auth rate limiting.
 - Profiles: `GET/PUT /users/me`, skill-set replacement, public profiles without email.
 - Skills: list/search and case-insensitive custom skill creation.
 - Seed script: 20 skills, 10 students, 15 projects (2-3 role slots each), 17 applications
-  across all four statuses; fixed UUIDs for users/projects/skills/applications.
+  across all four statuses; fixed user UUIDs and fixed integer IDs for skills/projects/applications.
 - Projects: create/read/update/delete with owner-only authorization, owner auto-membership,
   role slots, and the slot-count/team-size rules.
 - Browse: text, skills, hours-bucket, and project-type filters, all server-side; cards include

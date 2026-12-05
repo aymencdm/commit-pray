@@ -1,8 +1,8 @@
-P1 = "00000201-0000-4000-8000-000000000201"
-P2 = "00000202-0000-4000-8000-000000000202"
-P10 = "00000210-0000-4000-8000-000000000210"
-P14 = "00000214-0000-4000-8000-000000000214"
-P15 = "00000215-0000-4000-8000-000000000215"
+P1 = 201
+P2 = 202
+P10 = 210
+P14 = 214
+P15 = 215
 
 
 def test_recommended_requires_auth(seeded):
@@ -49,4 +49,4 @@ def test_recommended_excludes_lead_projects(seeded, login_as):
     body = seeded.get("/api/matches/recommended", headers=headers).json()
     project_ids = {item["project_id"] for item in body}
     assert P1 not in project_ids
-    assert "00000212-0000-4000-8000-000000000212" not in project_ids
+    assert 212 not in project_ids

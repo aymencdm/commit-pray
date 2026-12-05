@@ -18,7 +18,7 @@ type SlotDraft = {
   title: string;
   category: RoleCategory;
   hrs_per_week: number;
-  skill_ids: string[];
+  skill_ids: number[];
 };
 
 function newSlot(): SlotDraft {

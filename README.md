@@ -72,7 +72,8 @@ nginx :8080
 ### Backend
 
 - **FastAPI** application factory with CORS, routers, and `GET /api/health`.
-- **SQLAlchemy 2.0** typed `Mapped[]` models. All primary keys are UUIDs.
+- **SQLAlchemy 2.0** typed `Mapped[]` models. User IDs are UUIDs; skills, projects, role slots,
+  and applications use auto-increment decimal IDs.
 - **SQLite** for the prototype. Tables are created with `Base.metadata.create_all` on startup;
   Alembic is intentionally not used.
 - **Auth**: bcrypt password hashing, HS256 JWT with a 60-minute expiry, `sub` = user UUID.

@@ -1,4 +1,5 @@
-export type Id = string;
+export type UserId = string;
+export type DecimalId = number;
 
 export type ProjectType = "hackathon" | "class_project" | "startup" | "research";
 
@@ -25,13 +26,13 @@ export type SlotStatus = "open" | "filled" | "closed";
 export type ApplicationStatus = "pending" | "accepted" | "declined" | "withdrawn";
 
 export interface Skill {
-  id: Id;
+  id: DecimalId;
   name: string;
   is_custom: boolean;
 }
 
 export interface User {
-  id: Id;
+  id: UserId;
   email: string;
   name: string;
   major: string | null;
@@ -47,7 +48,7 @@ export interface User {
 }
 
 export interface PublicUser {
-  id: Id;
+  id: UserId;
   name: string;
   major: string | null;
   avatar_url: string | null;
@@ -78,12 +79,12 @@ export interface MatchBreakdown {
 }
 
 export interface RoleSlot {
-  id: Id;
+  id: DecimalId;
   title: string;
   category: RoleCategory;
   hrs_per_week: number;
   status: SlotStatus;
-  filled_by_user_id: Id | null;
+  filled_by_user_id: UserId | null;
   created_at: string;
   skills: Skill[];
   my_match: MatchBreakdown | null;
@@ -91,21 +92,21 @@ export interface RoleSlot {
 }
 
 export interface TeamMember {
-  user_id: Id;
+  user_id: UserId;
   name: string;
   major: string | null;
-  role_slot_id: Id | null;
+  role_slot_id: DecimalId | null;
   role_title: string | null;
 }
 
 export interface BestMatch {
-  role_slot_id: Id;
+  role_slot_id: DecimalId;
   role_title: string;
   score: number;
 }
 
 export interface ProjectCard {
-  id: Id;
+  id: DecimalId;
   title: string;
   description: string;
   type: ProjectType;
@@ -120,7 +121,7 @@ export interface ProjectCard {
 }
 
 export interface ProjectDetail {
-  id: Id;
+  id: DecimalId;
   title: string;
   description: string;
   type: ProjectType;
@@ -137,12 +138,12 @@ export interface ProjectDetail {
 }
 
 export interface Application {
-  id: Id;
-  role_slot_id: Id;
+  id: DecimalId;
+  role_slot_id: DecimalId;
   role_title: string;
-  project_id: Id;
+  project_id: DecimalId;
   project_title: string;
-  applicant_id: Id;
+  applicant_id: UserId;
   pitch: string;
   link: string | null;
   status: ApplicationStatus;
@@ -156,10 +157,10 @@ export interface IncomingApplication extends Application {
 }
 
 export interface RecommendedSlot {
-  project_id: Id;
+  project_id: DecimalId;
   project_title: string;
   project_type: ProjectType;
-  role_slot_id: Id;
+  role_slot_id: DecimalId;
   role_title: string;
   category: RoleCategory;
   hrs_per_week: number;
@@ -192,7 +193,7 @@ export interface ProfileUpdate {
 export interface RoleSlotInput {
   title: string;
   category: RoleCategory;
-  skill_ids: Id[];
+  skill_ids: DecimalId[];
   hrs_per_week: number;
 }
 

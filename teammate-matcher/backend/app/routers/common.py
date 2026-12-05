@@ -1,6 +1,5 @@
 """Small shared helpers for project/role routers."""
 
-import uuid
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -9,7 +8,7 @@ from sqlalchemy.orm import Session
 from ..models import Project, Skill, User
 
 
-def get_project_or_404(db: Session, project_id: uuid.UUID) -> Project:
+def get_project_or_404(db: Session, project_id: int) -> Project:
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
@@ -25,7 +24,7 @@ def require_project_owner(project: Project, user: User) -> None:
         )
 
 
-def resolve_skills(db: Session, skill_ids: list[uuid.UUID]) -> dict[uuid.UUID, Skill]:
+def resolve_skills(db: Session, skill_ids: list[int]) -> dict[int, Skill]:
     unique_ids = list(dict.fromkeys(skill_ids))
     if not unique_ids:
         return {}

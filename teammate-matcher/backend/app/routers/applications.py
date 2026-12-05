@@ -1,6 +1,5 @@
 """Applications: apply, list, withdraw, accept, decline."""
 
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -55,7 +54,7 @@ def _incoming_out(application: Application) -> IncomingApplicationOut:
     status_code=status.HTTP_201_CREATED,
 )
 def apply_to_role(
-    role_id: uuid.UUID,
+    role_id: int,
     payload: ApplicationCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -145,7 +144,7 @@ def my_applications(
 
 @router.delete("/applications/{application_id}", response_model=ApplicationOut)
 def withdraw_application(
-    application_id: uuid.UUID,
+    application_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ApplicationOut:
@@ -173,7 +172,7 @@ def withdraw_application(
     response_model=list[IncomingApplicationOut],
 )
 def project_applications(
-    project_id: uuid.UUID,
+    project_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[IncomingApplicationOut]:
@@ -197,7 +196,7 @@ def project_applications(
     response_model=IncomingApplicationOut,
 )
 def accept_application(
-    application_id: uuid.UUID,
+    application_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> IncomingApplicationOut:
@@ -276,7 +275,7 @@ def accept_application(
     response_model=IncomingApplicationOut,
 )
 def decline_application(
-    application_id: uuid.UUID,
+    application_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> IncomingApplicationOut:

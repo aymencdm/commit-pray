@@ -25,7 +25,7 @@ export default function Profile() {
   const [motivations, setMotivations] = useState<ProjectType[]>([]);
   const [portfolio, setPortfolio] = useState("");
   const [github, setGithub] = useState("");
-  const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([]);
+  const [selectedSkillIds, setSelectedSkillIds] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
   const skillsQuery = useQuery({

@@ -38,7 +38,7 @@ export const api = {
 
   updateProfile: (data: ProfileUpdate) =>
     apiFetch<User>("/users/me", { method: "PUT", body: data }),
-  replaceSkills: (skillIds: string[]) =>
+  replaceSkills: (skillIds: number[]) =>
     apiFetch<User>("/users/me/skills", { method: "PUT", body: { skill_ids: skillIds } }),
   publicUser: (id: string) => apiFetch<PublicUser>(`/users/${id}`),
 
@@ -58,31 +58,31 @@ export const api = {
       })}`,
     ),
   myProjects: () => apiFetch<ProjectCard[]>("/projects/mine"),
-  getProject: (id: string) => apiFetch<ProjectDetail>(`/projects/${id}`),
+  getProject: (id: string | number) => apiFetch<ProjectDetail>(`/projects/${id}`),
   createProject: (data: ProjectCreateInput) =>
     apiFetch<ProjectDetail>("/projects", { method: "POST", body: data }),
-  updateProject: (id: string, data: Partial<ProjectCreateInput>) =>
+  updateProject: (id: string | number, data: Partial<ProjectCreateInput>) =>
     apiFetch<ProjectDetail>(`/projects/${id}`, { method: "PUT", body: data }),
-  deleteProject: (id: string) =>
+  deleteProject: (id: string | number) =>
     apiFetch<void>(`/projects/${id}`, { method: "DELETE" }),
 
-  addRole: (projectId: string, data: unknown) =>
+  addRole: (projectId: string | number, data: unknown) =>
     apiFetch<unknown>(`/projects/${projectId}/roles`, { method: "POST", body: data }),
-  updateRole: (roleId: string, data: unknown) =>
+  updateRole: (roleId: string | number, data: unknown) =>
     apiFetch<unknown>(`/roles/${roleId}`, { method: "PUT", body: data }),
 
-  apply: (roleId: string, data: { pitch: string; link?: string | null }) =>
+  apply: (roleId: string | number, data: { pitch: string; link?: string | null }) =>
     apiFetch<Application>(`/roles/${roleId}/apply`, { method: "POST", body: data }),
   myApplications: () => apiFetch<Application[]>("/applications/mine"),
-  withdraw: (id: string) =>
+  withdraw: (id: string | number) =>
     apiFetch<Application>(`/applications/${id}`, { method: "DELETE" }),
-  projectApplications: (projectId: string) =>
+  projectApplications: (projectId: string | number) =>
     apiFetch<IncomingApplication[]>(`/projects/${projectId}/applications`),
-  accept: (id: string) =>
+  accept: (id: string | number) =>
     apiFetch<IncomingApplication>(`/applications/${id}/accept`, { method: "POST" }),
-  decline: (id: string) =>
+  decline: (id: string | number) =>
     apiFetch<IncomingApplication>(`/applications/${id}/decline`, { method: "POST" }),
 
   recommended: () => apiFetch<RecommendedSlot[]>("/matches/recommended"),
-  roleMatch: (roleId: string) => apiFetch<MatchBreakdown>(`/roles/${roleId}/match`),
+  roleMatch: (roleId: string | number) => apiFetch<MatchBreakdown>(`/roles/${roleId}/match`),
 };

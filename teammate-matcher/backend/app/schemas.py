@@ -76,7 +76,7 @@ class LoginRequest(StrictModel):
 
 
 class SkillOut(ORMModel):
-    id: uuid.UUID
+    id: int
     name: str
     is_custom: bool
 
@@ -166,11 +166,11 @@ class UserUpdate(StrictModel):
 
 
 class UserSkillsUpdate(StrictModel):
-    skill_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
+    skill_ids: list[int] = Field(default_factory=list, max_length=100)
 
     @field_validator("skill_ids")
     @classmethod
-    def dedupe_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
+    def dedupe_ids(cls, value: list[int]) -> list[int]:
         return list(dict.fromkeys(value))
 
 
@@ -193,7 +193,7 @@ class MatchBreakdown(BaseModel):
 class RoleSlotCreate(StrictModel):
     title: str = Field(min_length=1, max_length=100)
     category: RoleCategory
-    skill_ids: list[uuid.UUID] = Field(default_factory=list, max_length=20)
+    skill_ids: list[int] = Field(default_factory=list, max_length=20)
     hrs_per_week: int = Field(ge=1, le=40)
 
     @field_validator("title")
@@ -206,14 +206,14 @@ class RoleSlotCreate(StrictModel):
 
     @field_validator("skill_ids")
     @classmethod
-    def dedupe_skill_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
+    def dedupe_skill_ids(cls, value: list[int]) -> list[int]:
         return list(dict.fromkeys(value))
 
 
 class RoleSlotUpdate(StrictModel):
     title: str | None = Field(default=None, min_length=1, max_length=100)
     category: RoleCategory | None = None
-    skill_ids: list[uuid.UUID] | None = Field(default=None, max_length=20)
+    skill_ids: list[int] | None = Field(default=None, max_length=20)
     hrs_per_week: int | None = Field(default=None, ge=1, le=40)
     status: SlotStatus | None = None
 
@@ -229,7 +229,7 @@ class RoleSlotUpdate(StrictModel):
 
     @field_validator("skill_ids")
     @classmethod
-    def dedupe_skill_ids(cls, value: list[uuid.UUID] | None) -> list[uuid.UUID] | None:
+    def dedupe_skill_ids(cls, value: list[int] | None) -> list[int] | None:
         if value is None:
             return None
         return list(dict.fromkeys(value))
@@ -243,7 +243,7 @@ class RoleSlotUpdate(StrictModel):
 
 
 class RoleSlotOut(ORMModel):
-    id: uuid.UUID
+    id: int
     title: str
     category: RoleCategory
     hrs_per_week: int
@@ -260,18 +260,18 @@ class TeamMemberOut(BaseModel):
     user_id: uuid.UUID
     name: str
     major: str | None
-    role_slot_id: uuid.UUID | None
+    role_slot_id: int | None
     role_title: str | None
 
 
 class BestMatchOut(BaseModel):
-    role_slot_id: uuid.UUID
+    role_slot_id: int
     role_title: str
     score: int
 
 
 class ProjectCardOut(BaseModel):
-    id: uuid.UUID
+    id: int
     title: str
     description: str
     type: ProjectType
@@ -286,7 +286,7 @@ class ProjectCardOut(BaseModel):
 
 
 class ProjectDetailOut(BaseModel):
-    id: uuid.UUID
+    id: int
     title: str
     description: str
     type: ProjectType
@@ -358,10 +358,10 @@ class ProjectUpdate(StrictModel):
 
 
 class RecommendedSlotOut(BaseModel):
-    project_id: uuid.UUID
+    project_id: int
     project_title: str
     project_type: ProjectType
-    role_slot_id: uuid.UUID
+    role_slot_id: int
     role_title: str
     category: RoleCategory
     hrs_per_week: int
@@ -388,10 +388,10 @@ class ApplicationCreate(StrictModel):
 
 
 class ApplicationOut(BaseModel):
-    id: uuid.UUID
-    role_slot_id: uuid.UUID
+    id: int
+    role_slot_id: int
     role_title: str
-    project_id: uuid.UUID
+    project_id: int
     project_title: str
     applicant_id: uuid.UUID
     pitch: str

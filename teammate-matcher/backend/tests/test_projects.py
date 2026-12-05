@@ -1,5 +1,3 @@
-import uuid
-
 import pytest
 from sqlalchemy import func, select
 
@@ -98,7 +96,7 @@ def test_create_project_rejects_too_many_slots(client, auth):
 
 def test_create_project_rejects_unknown_skill(client, auth):
     headers, _, _ = auth
-    payload = _payload([str(uuid.uuid4()), str(uuid.uuid4())])
+    payload = _payload([999999, 999998])
     response = client.post("/api/projects", headers=headers, json=payload)
     assert response.status_code == 404
 
@@ -212,7 +210,7 @@ def test_update_role_owner_only(client, project, signup):
 
 def test_delete_project_cascades_slots_members_and_applications(client, project):
     headers, _, body, _ = project
-    project_id = uuid.UUID(body["id"])
+    project_id = body["id"]
     slot = body["role_slots"][0]
 
     applicant = client.post(
@@ -254,7 +252,7 @@ def test_delete_project_cascades_slots_members_and_applications(client, project)
             db.scalar(
                 select(func.count())
                 .select_from(Application)
-                .where(Application.role_slot_id == uuid.UUID(slot["id"]))
+                .where(Application.role_slot_id == slot["id"])
             )
             == 0
         )

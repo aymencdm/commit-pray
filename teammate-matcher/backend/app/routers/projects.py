@@ -1,6 +1,5 @@
 """Project CRUD, browse filters, and project detail with gap analysis."""
 
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import or_, select
@@ -47,11 +46,11 @@ def _csv(value: str | None) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
 
-def _parse_skill_ids(value: str | None) -> list[uuid.UUID]:
-    result: list[uuid.UUID] = []
+def _parse_skill_ids(value: str | None) -> list[int]:
+    result: list[int] = []
     for part in _csv(value):
         try:
-            result.append(uuid.UUID(part))
+            result.append(int(part))
         except ValueError:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -329,7 +328,7 @@ def my_projects(
 
 @router.get("/{project_id}", response_model=ProjectDetailOut)
 def get_project(
-    project_id: uuid.UUID,
+    project_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ProjectDetailOut:
@@ -339,7 +338,7 @@ def get_project(
 
 @router.put("/{project_id}", response_model=ProjectDetailOut)
 def update_project(
-    project_id: uuid.UUID,
+    project_id: int,
     payload: ProjectUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -371,7 +370,7 @@ def update_project(
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_project(
-    project_id: uuid.UUID,
+    project_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Response:

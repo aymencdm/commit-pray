@@ -105,7 +105,7 @@ def test_replace_skills_rejects_unknown_id(client, auth):
     response = client.put(
         "/api/users/me/skills",
         headers=headers,
-        json={"skill_ids": [str(uuid.uuid4())]},
+        json={"skill_ids": [999999]},
     )
     assert response.status_code == 404
     assert response.json()["detail"]["missing"]

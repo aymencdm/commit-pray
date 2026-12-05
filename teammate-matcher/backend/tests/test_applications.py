@@ -2,9 +2,9 @@ import uuid
 
 from app.models import ProjectMember
 
-P1 = "00000201-0000-4000-8000-000000000201"
-P14 = "00000214-0000-4000-8000-000000000214"
-P15 = "00000215-0000-4000-8000-000000000215"
+P1 = 201
+P14 = 214
+P15 = 215
 
 VALID_PITCH = "I can help build and test this project."
 VALID_LINK = "https://github.com/example/project"
@@ -150,7 +150,7 @@ def test_apply_validates_pitch_and_link(seeded, login_as):
     )
     assert (
         seeded.post(
-            f"/api/roles/{uuid.uuid4()}/apply",
+            f"/api/roles/999999/apply",
             headers=demo_headers,
             json={"pitch": VALID_PITCH},
         ).status_code
@@ -357,7 +357,7 @@ def test_accept_fails_when_team_is_already_at_max(client, signup):
     with client.app.state.SessionLocal() as db:
         db.add(
             ProjectMember(
-                project_id=uuid.UUID(project["id"]),
+                project_id=project["id"],
                 user_id=uuid.UUID(extra["user"]["id"]),
             )
         )

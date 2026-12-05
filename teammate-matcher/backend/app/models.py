@@ -1,4 +1,4 @@
-"""SQLAlchemy models. All primary keys are UUIDs."""
+"""SQLAlchemy models. User IDs are UUIDs; other primary keys are decimal integers."""
 
 import uuid
 from datetime import datetime, timezone
@@ -80,7 +80,7 @@ class User(Base):
 class Skill(Base):
     __tablename__ = "skills"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(
         String(40, collation="NOCASE"), unique=True, nullable=False
     )
@@ -96,7 +96,7 @@ class UserSkill(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    skill_id: Mapped[uuid.UUID] = mapped_column(
+    skill_id: Mapped[int] = mapped_column(
         ForeignKey("skills.id", ondelete="CASCADE"), primary_key=True
     )
 
@@ -104,7 +104,7 @@ class UserSkill(Base):
 class Project(Base):
     __tablename__ = "projects"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     owner_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
@@ -135,13 +135,13 @@ class Project(Base):
 class ProjectMember(Base):
     __tablename__ = "project_members"
 
-    project_id: Mapped[uuid.UUID] = mapped_column(
+    project_id: Mapped[int] = mapped_column(
         ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    role_slot_id: Mapped[uuid.UUID | None] = mapped_column(
+    role_slot_id: Mapped[int | None] = mapped_column(
         ForeignKey("role_slots.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
@@ -153,8 +153,8 @@ class ProjectMember(Base):
 class RoleSlot(Base):
     __tablename__ = "role_slots"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    project_id: Mapped[uuid.UUID] = mapped_column(
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int] = mapped_column(
         ForeignKey("projects.id", ondelete="CASCADE"), index=True, nullable=False
     )
     title: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -186,10 +186,10 @@ class RoleSlot(Base):
 class RoleSlotSkill(Base):
     __tablename__ = "role_slot_skills"
 
-    role_slot_id: Mapped[uuid.UUID] = mapped_column(
+    role_slot_id: Mapped[int] = mapped_column(
         ForeignKey("role_slots.id", ondelete="CASCADE"), primary_key=True
     )
-    skill_id: Mapped[uuid.UUID] = mapped_column(
+    skill_id: Mapped[int] = mapped_column(
         ForeignKey("skills.id", ondelete="CASCADE"), primary_key=True
     )
 
@@ -197,8 +197,8 @@ class RoleSlotSkill(Base):
 class Application(Base):
     __tablename__ = "applications"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    role_slot_id: Mapped[uuid.UUID] = mapped_column(
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    role_slot_id: Mapped[int] = mapped_column(
         ForeignKey("role_slots.id", ondelete="CASCADE"), index=True, nullable=False
     )
     applicant_id: Mapped[uuid.UUID] = mapped_column(

@@ -1,6 +1,5 @@
 """Role-slot management. All routes are owner-only."""
 
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -20,7 +19,7 @@ router = APIRouter(tags=["roles"])
     status_code=status.HTTP_201_CREATED,
 )
 def add_role(
-    project_id: uuid.UUID,
+    project_id: int,
     payload: RoleSlotCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -52,7 +51,7 @@ def add_role(
 
 @router.put("/roles/{role_id}", response_model=RoleSlotOut)
 def update_role(
-    role_id: uuid.UUID,
+    role_id: int,
     payload: RoleSlotUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),

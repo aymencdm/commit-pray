@@ -21,7 +21,7 @@ export default function ProjectDetail() {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  const [selectedRoleId, setSelectedRoleId] = useState("");
+  const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
   const [pitch, setPitch] = useState("");
   const [link, setLink] = useState("");
   const [result, setResult] = useState<Application | null>(null);
@@ -36,7 +36,7 @@ export default function ProjectDetail() {
   const project = projectQuery.data;
 
   useEffect(() => {
-    setSelectedRoleId("");
+    setSelectedRoleId(null);
     setPitch("");
     setLink("");
     setResult(null);
@@ -44,7 +44,7 @@ export default function ProjectDetail() {
   }, [id]);
 
   useEffect(() => {
-    if (!project || selectedRoleId) return;
+    if (!project || selectedRoleId !== null) return;
     const open = project.role_slots.filter((slot) => slot.status === "open");
     const candidate = open.find((slot) => !slot.my_application_status) ?? open[0];
     if (candidate) {
@@ -55,7 +55,7 @@ export default function ProjectDetail() {
   const selectedRole = project?.role_slots.find((slot) => slot.id === selectedRoleId);
 
   const applyMutation = useMutation({
-    mutationFn: (variables: { roleId: string; pitch: string; link: string | null }) =>
+    mutationFn: (variables: { roleId: number; pitch: string; link: string | null }) =>
       api.apply(variables.roleId, { pitch: variables.pitch, link: variables.link }),
     onSuccess: (application) => {
       setResult(application);
@@ -285,9 +285,10 @@ export default function ProjectDetail() {
                   <select
                     id="role-select"
                     className="input"
-                    value={selectedRoleId}
+                    value={selectedRoleId ?? ""}
                     onChange={(event) => {
-                      setSelectedRoleId(event.target.value);
+                      const value = Number(event.target.value);
+                      setSelectedRoleId(Number.isFinite(value) && value > 0 ? value : null);
                       setResult(null);
                       setFormError(null);
                     }}

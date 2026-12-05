@@ -127,8 +127,8 @@ export default function Browse() {
                   <input
                     type="checkbox"
                     className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                    checked={selectedSkills.includes(skill.id)}
-                    onChange={() => setList("skills", toggleValue(selectedSkills, skill.id))}
+                    checked={selectedSkills.includes(String(skill.id))}
+                    onChange={() => setList("skills", toggleValue(selectedSkills, String(skill.id)))}
                   />
                   {skill.name}
                 </label>

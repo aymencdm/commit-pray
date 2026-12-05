@@ -1,6 +1,6 @@
-P1 = "00000201-0000-4000-8000-000000000201"
-P14 = "00000214-0000-4000-8000-000000000214"
-P15 = "00000215-0000-4000-8000-000000000215"
+P1 = 201
+P14 = 214
+P15 = 215
 
 
 def _python_skill_id(client, headers):
@@ -63,7 +63,7 @@ def test_browse_skills_filter_uses_open_slots(seeded, login_as):
         }
         assert "Python" in open_skills
 
-    invalid = seeded.get("/api/projects", headers=headers, params={"skills": "not-a-uuid"})
+    invalid = seeded.get("/api/projects", headers=headers, params={"skills": "not-a-number"})
     assert invalid.status_code == 422
 
 
@@ -153,4 +153,4 @@ def test_role_match_endpoint(seeded, login_as):
     full = seeded.get(f"/api/projects/{P14}", headers=demo_headers).json()
     filled_slot = next(slot for slot in full["role_slots"] if slot["status"] == "filled")
     assert seeded.get(f"/api/roles/{filled_slot['id']}/match", headers=demo_headers).status_code == 409
-    assert seeded.get("/api/roles/not-a-uuid/match", headers=demo_headers).status_code == 422
+    assert seeded.get("/api/roles/not-a-number/match", headers=demo_headers).status_code == 422

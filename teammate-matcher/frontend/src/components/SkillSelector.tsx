@@ -9,8 +9,8 @@ export default function SkillSelector({
   label = "Skills",
 }: {
   skills: Skill[];
-  selectedIds: string[];
-  onChange: (ids: string[]) => void;
+  selectedIds: number[];
+  onChange: (ids: number[]) => void;
   onCreate?: (name: string) => Promise<Skill>;
   label?: string;
 }) {
@@ -21,13 +21,13 @@ export default function SkillSelector({
   const selected = skills.filter((skill) => selectedIds.includes(skill.id));
   const available = skills.filter((skill) => !selectedIds.includes(skill.id));
 
-  function addSkill(skillId: string) {
+  function addSkill(skillId: number) {
     if (skillId && !selectedIds.includes(skillId)) {
       onChange([...selectedIds, skillId]);
     }
   }
 
-  function removeSkill(skillId: string) {
+  function removeSkill(skillId: number) {
     onChange(selectedIds.filter((id) => id !== skillId));
   }
 
@@ -87,7 +87,12 @@ export default function SkillSelector({
           id={`skill-select-${label}`}
           className="input"
           value=""
-          onChange={(event) => addSkill(event.target.value)}
+          onChange={(event) => {
+            const skillId = Number(event.target.value);
+            if (Number.isFinite(skillId) && skillId > 0) {
+              addSkill(skillId);
+            }
+          }}
         >
           <option value="">Add an existing skill…</option>
           {available.map((skill) => (

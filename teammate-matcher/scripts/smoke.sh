@@ -48,7 +48,7 @@ check GET /api/auth/me 200 "${AUTH[@]}"
 check GET /api/skills 200 "${AUTH[@]}"
 check GET /api/projects 200 "${AUTH[@]}"
 check GET /api/projects/mine 200 "${AUTH[@]}"
-check GET /api/projects/00000201-0000-4000-8000-000000000201 200 "${AUTH[@]}"
+check GET /api/projects/201 200 "${AUTH[@]}"
 check GET /api/matches/recommended 200 "${AUTH[@]}"
 check GET /api/applications/mine 200 "${AUTH[@]}"
 check GET /api/docs 200

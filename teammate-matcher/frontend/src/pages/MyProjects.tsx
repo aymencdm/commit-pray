@@ -15,10 +15,10 @@ function ProjectApplicants({
   onDecline,
   busyId,
 }: {
-  projectId: string;
-  onAccept: (id: string) => void;
-  onDecline: (id: string) => void;
-  busyId: string | null;
+  projectId: number;
+  onAccept: (id: number) => void;
+  onDecline: (id: number) => void;
+  busyId: number | null;
 }) {
   const query = useQuery({
     queryKey: ["project-applications", projectId],
@@ -100,7 +100,7 @@ function ProjectApplicants({
 export default function MyProjects() {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [expandedProject, setExpandedProject] = useState<string | null>(null);
+  const [expandedProject, setExpandedProject] = useState<number | null>(null);
 
   const projectsQuery = useQuery({
     queryKey: ["my-projects"],
@@ -120,7 +120,7 @@ export default function MyProjects() {
   }
 
   const acceptMutation = useMutation({
-    mutationFn: (id: string) => api.accept(id),
+    mutationFn: (id: number) => api.accept(id),
     onSuccess: () => {
       invalidateEverything();
       toast.push("Applicant accepted.", "success");
@@ -129,7 +129,7 @@ export default function MyProjects() {
   });
 
   const declineMutation = useMutation({
-    mutationFn: (id: string) => api.decline(id),
+    mutationFn: (id: number) => api.decline(id),
     onSuccess: () => {
       invalidateEverything();
       toast.push("Applicant declined.", "info");
@@ -138,7 +138,7 @@ export default function MyProjects() {
   });
 
   const withdrawMutation = useMutation({
-    mutationFn: (id: string) => api.withdraw(id),
+    mutationFn: (id: number) => api.withdraw(id),
     onSuccess: () => {
       invalidateEverything();
       toast.push("Application withdrawn.", "info");
