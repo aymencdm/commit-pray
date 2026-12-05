@@ -219,6 +219,22 @@ export interface ProjectCreateInput {
   role_slots: RoleSlotInput[];
 }
 
+export interface ProjectUpdateInput {
+  title?: string;
+  description?: string;
+  type?: ProjectType;
+  max_members?: number;
+  status?: "active" | "closed";
+}
+
+export interface RoleSlotUpdateInput {
+  title?: string;
+  category?: RoleCategory;
+  hrs_per_week?: number;
+  skill_ids?: number[];
+  status?: "open" | "closed";
+}
+
 export interface ProjectFilters {
   q?: string;
   skills?: string;

@@ -189,3 +189,14 @@ Record choices that deviate from, or fill gaps in, the specification.
   the full project summaries for the dropdown.
 - **Existing SQLite volumes must be reset** after adding roles, archive flags, categories, and
   category selections: `docker compose down -v && docker compose up -d`.
+
+## Project editing UI
+
+- The backend already exposed `PUT /api/projects/{id}` and `PUT /api/roles/{id}` for owners; the
+  frontend now uses them through `/projects/:id/edit`.
+- Project basics (title, description, type, max members, status) save in one request. Role slots
+  save individually so a single invalid slot does not block the rest.
+- Filled role slots cannot change status, matching the backend rule; their title, category, hours,
+  and skills remain editable.
+- Adding a role is disabled in the UI when it would exceed `max_members`, and the backend still
+  enforces the same rule.

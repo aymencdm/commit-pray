@@ -17,6 +17,7 @@ is still missing.
 - Explainable match scores for browse cards, role slots, and applications.
 - Team gap analysis: missing role categories and uncovered skills.
 - Apply / withdraw / accept / decline, including automatic decline of competing applicants.
+- Project owners can edit project details, close/reopen the project, edit role slots, and add roles.
 - Admin panel: create admins, inspect users and their managed/involved projects, archive, restore,
   or delete users.
 - Admin-managed skill categories and subskills; students can select categories or individual

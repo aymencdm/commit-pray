@@ -12,8 +12,11 @@ import type {
   ProjectCreateInput,
   ProjectDetail,
   ProjectFilters,
+  ProjectUpdateInput,
   PublicUser,
   RecommendedSlot,
+  RoleSlot,
+  RoleSlotUpdateInput,
   SignupInput,
   Skill,
   SkillCategory,
@@ -71,15 +74,17 @@ export const api = {
   getProject: (id: string | number) => apiFetch<ProjectDetail>(`/projects/${id}`),
   createProject: (data: ProjectCreateInput) =>
     apiFetch<ProjectDetail>("/projects", { method: "POST", body: data }),
-  updateProject: (id: string | number, data: Partial<ProjectCreateInput>) =>
+  updateProject: (id: string | number, data: ProjectUpdateInput) =>
     apiFetch<ProjectDetail>(`/projects/${id}`, { method: "PUT", body: data }),
   deleteProject: (id: string | number) =>
     apiFetch<void>(`/projects/${id}`, { method: "DELETE" }),
 
-  addRole: (projectId: string | number, data: unknown) =>
-    apiFetch<unknown>(`/projects/${projectId}/roles`, { method: "POST", body: data }),
-  updateRole: (roleId: string | number, data: unknown) =>
-    apiFetch<unknown>(`/roles/${roleId}`, { method: "PUT", body: data }),
+  addRole: (
+    projectId: string | number,
+    data: { title: string; category: string; skill_ids: number[]; hrs_per_week: number },
+  ) => apiFetch<RoleSlot>(`/projects/${projectId}/roles`, { method: "POST", body: data }),
+  updateRole: (roleId: string | number, data: RoleSlotUpdateInput) =>
+    apiFetch<RoleSlot>(`/roles/${roleId}`, { method: "PUT", body: data }),
 
   apply: (roleId: string | number, data: { pitch: string; link?: string | null }) =>
     apiFetch<Application>(`/roles/${roleId}/apply`, { method: "POST", body: data }),

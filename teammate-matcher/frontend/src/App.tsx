@@ -4,6 +4,7 @@ import AdminRoute from "./components/AdminRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Admin from "./pages/Admin";
 import Browse from "./pages/Browse";
+import EditProject from "./pages/EditProject";
 import Landing from "./pages/Landing";
 import MyProjects from "./pages/MyProjects";
 import NewProject from "./pages/NewProject";
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="/projects" element={<Browse />} />
             <Route path="/projects/new" element={<NewProject />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/projects/:id/edit" element={<EditProject />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/my" element={<MyProjects />} />
           </Route>

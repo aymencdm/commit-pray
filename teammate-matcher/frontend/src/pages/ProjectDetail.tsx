@@ -253,9 +253,14 @@ export default function ProjectDetail() {
               <p className="mt-2 text-sm text-slate-600">
                 Review applicants, accept teammates, and track the team from My Projects.
               </p>
-              <Link to="/my" className="btn-primary mt-4 w-full">
-                Review applicants
-              </Link>
+              <div className="mt-4 flex flex-col gap-2">
+                <Link to={`/projects/${project.id}/edit`} className="btn-primary w-full">
+                  Edit project
+                </Link>
+                <Link to="/my" className="btn-secondary w-full">
+                  Review applicants
+                </Link>
+              </div>
             </section>
           ) : project.status === "closed" ? (
             <section className="card p-5">

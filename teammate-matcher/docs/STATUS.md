@@ -21,7 +21,8 @@ Last updated: Phase 5 (final prototype).
   (2-3 role slots each), 17 applications across all four statuses; fixed user UUIDs and fixed
   integer IDs for skills/projects/applications.
 - Projects: create/read/update/delete with owner-only authorization, owner auto-membership,
-  role slots, and the slot-count/team-size rules.
+  role slots, and the slot-count/team-size rules. Owners get a frontend edit page for project
+  details, status, existing role slots, and adding roles.
 - Browse: text, skills, hours-bucket, and project-type filters, all server-side; cards include
   team size, open roles, skill tags, and the best-fitting open-role match score.
 - Matching engine (`app/matching.py`): pure, weighted, explainable scores with unit tests for
@@ -45,6 +46,8 @@ Last updated: Phase 5 (final prototype).
     loading skeletons, empty and error states.
   - Project detail: team, gap analysis, role slots, Quick Role Apply with pitch counter,
     already-applied/owner/closed states, and the resulting match breakdown.
+  - Edit Project: owner-only page for title/description/type/max members/status, role-slot
+    editing, and adding roles.
   - My Projects & Applications: expandable applicant lists with accept/decline, application
     history with status badges and withdraw.
   - Post Project: dynamic role-slot rows with category, hours, and skills.
