@@ -184,6 +184,15 @@ teammate-matcher/
 - Containers run as non-root users.
 - The JWT secret in `.env.example` is a shared demo secret. **Rotate it for any real deployment.**
 
+## Pull requests
+
+| # | Title | Author | State | Link |
+|---|---|---|---|---|
+| 1 | Feat/teal theme and logo | `chrollo12Dz` | Merged | [PR #1](https://github.com/aymencdm/commit-pray/pull/1) |
+| 2 | Make top navigation links colored buttons | `chrollo12Dz` | Merged | [PR #2](https://github.com/aymencdm/commit-pray/pull/2) |
+
+Details: [docs/PULL_REQUESTS.md](docs/PULL_REQUESTS.md).
+
 ## Docs
 
 - [Problem statement](docs/PROBLEM.md)

@@ -387,10 +387,23 @@ implemented/planned split.
 2. Suggested teammates for a lead, ranking `looking_for_team` users against open slots.
 3. University email-domain restriction via environment variable.
 
+## Pull requests
+
+Both upstream pull requests are merged into `main`:
+
+| # | Title | Author | State | Link |
+|---|---|---|---|---|
+| 1 | Feat/teal theme and logo | `chrollo12Dz` | Merged | [PR #1](https://github.com/aymencdm/commit-pray/pull/1) |
+| 2 | Make top navigation links colored buttons | `chrollo12Dz` | Merged | [PR #2](https://github.com/aymencdm/commit-pray/pull/2) |
+
+See [Pull requests](teammate-matcher/docs/PULL_REQUESTS.md) for commit hashes, changed files, and
+integration notes.
+
 ## More documentation
 
 - [Problem statement](teammate-matcher/docs/PROBLEM.md)
 - [Implemented vs planned](teammate-matcher/docs/STATUS.md)
 - [Decisions and trade-offs](teammate-matcher/docs/DECISIONS.md)
 - [3-4 minute demo script](teammate-matcher/docs/DEMO_SCRIPT.md)
+- [Pull requests](teammate-matcher/docs/PULL_REQUESTS.md)
 - [Project-specific README](teammate-matcher/README.md)
