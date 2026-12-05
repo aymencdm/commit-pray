@@ -101,6 +101,30 @@ Record choices that deviate from, or fill gaps in, the specification.
   the cached browser revision did not match the npm package. The scripts live outside the repo;
   the verified flows are listed in `STATUS.md`.
 
+## Phase 5
+
+- **Closed projects block apply and accept.** Closing a project does not rewrite its slots, so
+  the apply and accept endpoints now check `project.status` as well as the slot status. The detail
+  UI shows "This project is closed" instead of the apply form.
+- **Role categories have explicit display labels.** `Ui Ux Design` became `UI/UX Design` and
+  similar cases are mapped in `frontend/src/lib/format.ts` rather than guessed from underscores.
+- **Screenshots are generated from the seeded accounts, not from mutated demo data.** The capture
+  script logs in as Lina for browse/detail/profile and as Aisha for My Projects.
+- **`scripts/smoke.sh` needs `python3` on the host** to extract the login token without adding a
+  `jq` dependency.
+- **The demo's `full` transition uses Esports Tournament App.** Its Frontend slot is seeded as
+  accepted, leaving one Backend slot; accepting the demo student reaches `max_members` and closes
+  the last slot, so the project becomes `full` during the walkthrough.
+- **Final verification:** clean `docker compose build --no-cache`, `down -v`, `up -d`, 69 backend
+  tests, the smoke script, and the Playwright demo flow (including the full transition) all pass.
+- **Skill names use SQLite `NOCASE` collation** so the unique constraint is case-insensitive at
+  the database level, not just in the endpoint's duplicate check. This is SQLite-specific and
+  acceptable for the prototype.
+- **`/docs` redirects to `/api/docs`** so both the spec's `/docs` path and the proxied API path
+  work through nginx.
+
+
+
 
 
 

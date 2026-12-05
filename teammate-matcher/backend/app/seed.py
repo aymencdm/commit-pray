@@ -334,7 +334,7 @@ PROJECTS = [
         "owner": "lead",
         "title": "Esports Tournament App",
         "type": ProjectType.hackathon,
-        "max_members": 4,
+        "max_members": 3,
         "description": "Brackets, check-ins, and live scores for a campus esports night.",
         "slots": [
             {"title": "Frontend Developer", "category": RoleCategory.frontend, "hours": 8, "skills": ["React", "TypeScript"]},
@@ -506,7 +506,7 @@ APPLICATIONS = [
         "project": "p12",
         "slot": 0,
         "applicant": "student5",
-        "status": ApplicationStatus.pending,
+        "status": ApplicationStatus.accepted,
         "pitch": "I can build the bracket UI in React and keep the state logic clean.",
         "link": None,
     },

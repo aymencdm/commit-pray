@@ -10,8 +10,8 @@ import { ErrorState, LoadingSkeleton } from "../components/PageState";
 import {
   APPLICATION_STATUS_LABELS,
   PROJECT_TYPE_LABELS,
+  categoryLabel,
   formatDate,
-  labelize,
   scoreClasses,
 } from "../lib/format";
 import type { Application } from "../types";
@@ -113,7 +113,11 @@ export default function ProjectDetail() {
 
   const openSlots = project.role_slots.filter((slot) => slot.status === "open");
   const alreadyApplied = selectedRole?.my_application_status ?? null;
-  const canApply = Boolean(selectedRole) && selectedRole?.status === "open" && !alreadyApplied;
+  const canApply =
+    project.status === "active" &&
+    Boolean(selectedRole) &&
+    selectedRole?.status === "open" &&
+    !alreadyApplied;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -178,7 +182,7 @@ export default function ProjectDetail() {
             <h2 className="text-lg font-semibold text-amber-900">Team still needs</h2>
             {project.missing_categories.length > 0 ? (
               <p className="mt-2 text-sm text-amber-900">
-                {project.missing_categories.map(labelize).join(", ")}
+                {project.missing_categories.map((category) => categoryLabel(category)).join(", ")}
               </p>
             ) : (
               <p className="mt-2 text-sm text-amber-900">
@@ -213,7 +217,7 @@ export default function ProjectDetail() {
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">{slot.title}</h3>
                       <p className="text-xs text-slate-500">
-                        {labelize(slot.category)} · {slot.hrs_per_week}h/wk
+                        {categoryLabel(slot.category)} · {slot.hrs_per_week}h/wk
                       </p>
                     </div>
                     <StatusBadge status={slot.status} />
@@ -252,6 +256,13 @@ export default function ProjectDetail() {
               <Link to="/my" className="btn-primary mt-4 w-full">
                 Review applicants
               </Link>
+            </section>
+          ) : project.status === "closed" ? (
+            <section className="card p-5">
+              <h2 className="text-lg font-semibold text-slate-900">This project is closed</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                The lead is no longer recruiting for this project.
+              </p>
             </section>
           ) : openSlots.length === 0 ? (
             <section className="card p-5">

@@ -70,6 +70,16 @@ def apply_to_role(
             status_code=status.HTTP_409_CONFLICT,
             detail="You cannot apply to your own project",
         )
+    if project.status == ProjectStatus.closed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This project is closed",
+        )
+    if project.status == ProjectStatus.full:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This project is already full",
+        )
     if slot.status != SlotStatus.open:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -201,6 +211,11 @@ def accept_application(
     project = slot.project
     require_project_owner(project, current_user)
 
+    if project.status == ProjectStatus.closed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This project is closed",
+        )
     if application.status != ApplicationStatus.pending:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

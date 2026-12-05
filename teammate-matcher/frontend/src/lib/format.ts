@@ -33,6 +33,27 @@ export const ROLE_CATEGORIES: RoleCategory[] = [
   "other",
 ];
 
+export const ROLE_CATEGORY_LABELS: Record<RoleCategory, string> = {
+  backend: "Backend",
+  frontend: "Frontend",
+  fullstack: "Fullstack",
+  mobile: "Mobile",
+  ui_ux_design: "UI/UX Design",
+  data_science: "Data Science",
+  ml_ai: "ML / AI",
+  embedded_electronics: "Embedded Electronics",
+  robotics_hardware: "Robotics / Hardware",
+  qa_testing: "QA Testing",
+  product_management: "Product Management",
+  business_marketing: "Business / Marketing",
+  writing_content: "Writing / Content",
+  other: "Other",
+};
+
+export function categoryLabel(value: string): string {
+  return ROLE_CATEGORY_LABELS[value as RoleCategory] ?? labelize(value);
+}
+
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   pending: "Pending",
   accepted: "Accepted",

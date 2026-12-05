@@ -9,7 +9,7 @@ import {
   PROJECT_TYPES,
   PROJECT_TYPE_LABELS,
   ROLE_CATEGORIES,
-  labelize,
+  categoryLabel,
 } from "../lib/format";
 import type { ProjectType, RoleCategory, Skill } from "../types";
 
@@ -249,7 +249,7 @@ export default function NewProject() {
                     >
                       {ROLE_CATEGORIES.map((category) => (
                         <option key={category} value={category}>
-                          {labelize(category)}
+                          {categoryLabel(category)}
                         </option>
                       ))}
                     </select>

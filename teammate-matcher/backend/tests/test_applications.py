@@ -379,6 +379,42 @@ def test_accept_fails_when_team_is_already_at_max(client, signup):
     assert "full" in response.json()["detail"].lower()
 
 
+def test_closed_project_blocks_apply_and_accept(client, signup):
+    owner = signup()
+    owner_headers = {"Authorization": f"Bearer {owner['access_token']}"}
+    project = _create_project(client, owner_headers, max_members=3, slot_count=1)
+    slot = project["role_slots"][0]
+
+    applicant = signup()
+    applicant_headers = {"Authorization": f"Bearer {applicant['access_token']}"}
+    application = client.post(
+        f"/api/roles/{slot['id']}/apply",
+        headers=applicant_headers,
+        json={"pitch": VALID_PITCH},
+    ).json()
+
+    closed = client.put(
+        f"/api/projects/{project['id']}", headers=owner_headers, json={"status": "closed"}
+    )
+    assert closed.status_code == 200
+
+    other = signup()
+    other_headers = {"Authorization": f"Bearer {other['access_token']}"}
+    blocked_apply = client.post(
+        f"/api/roles/{slot['id']}/apply",
+        headers=other_headers,
+        json={"pitch": VALID_PITCH},
+    )
+    assert blocked_apply.status_code == 409
+    assert "closed" in blocked_apply.json()["detail"].lower()
+
+    blocked_accept = client.post(
+        f"/api/applications/{application['id']}/accept", headers=owner_headers
+    )
+    assert blocked_accept.status_code == 409
+    assert "closed" in blocked_accept.json()["detail"].lower()
+
+
 def test_applicant_cannot_read_applicants_or_accept(seeded, login_as):
     omar_headers, _ = login_as("omar@otc.dev")
     assert seeded.get(f"/api/projects/{P1}/applications", headers=omar_headers).status_code == 403

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: Phase 4.
+Last updated: Phase 5 (final prototype).
 
 ## Implemented
 
@@ -29,8 +29,8 @@ Last updated: Phase 4.
   list sorted by score, accept (single transaction with auto-decline of competing applicants),
   and decline.
 - Business rules: owner-only accept/decline, applicant-only withdraw, 404 for other users'
-  applications, duplicate/closed/own-project apply conflicts, max-member guard, project
-  `full` transitions, and cascade deletion of a project's slots/members/applications.
+  applications, duplicate/closed/own-project apply conflicts, closed-project guards, max-member
+  guard, project `full` transitions, and cascade deletion of a project's slots/members/applications.
 - Full frontend:
   - Landing/auth with Login/Signup tabs, inline errors, guest login, disabled forgot-password.
   - Shared responsive navbar with search, Post Project, profile, and logout.
@@ -39,16 +39,29 @@ Last updated: Phase 4.
   - Browse: filter sidebar (skills, hours, type), text search, match-score cards, profile panel,
     loading skeletons, empty and error states.
   - Project detail: team, gap analysis, role slots, Quick Role Apply with pitch counter,
-    already-applied/owner states, and the resulting match breakdown.
+    already-applied/owner/closed states, and the resulting match breakdown.
   - My Projects & Applications: expandable applicant lists with accept/decline, application
     history with status badges and withdraw.
   - Post Project: dynamic role-slot rows with category, hours, and skills.
   - Typed API client, auth context with token storage, protected routes, TanStack Query, toasts.
 - Swagger UI at `/api/docs` with a docs-only relaxed CSP.
-- 68 passing backend tests plus a Playwright browser pass through guest login → profile →
-  browse → apply → lead accept, and through filters and project creation (zero console errors).
+- Phase 5 polish: explicit role-category labels, closed-project guards in both API and UI,
+  mobile layout verified at 390px with no horizontal overflow, screenshots in `docs/screenshots/`,
+  completed README/PROBLEM/DEMO_SCRIPT, and a 10-check `scripts/smoke.sh`.
+- Verification: **69 passing backend tests**, a 10-check smoke script, and a Playwright browser
+  run through the full demo (guest login → profile → browse/filter → apply → lead accept →
+  project becomes full), with zero console errors.
 
-## Planned
+## Planned (stretch only, each needs separate approval)
 
-- Phase 5: polish, responsive/accessibility pass, screenshots, final docs, smoke script.
-- Stretch: messages, suggested teammates, email-domain restriction.
+- Messages: 1:1 conversation between lead and applicant, started from an application.
+- Suggested teammates: rank `looking_for_team` users against a project's open slots.
+- Email-domain restriction via environment variable.
+
+## Known limitations
+
+- SQLite and an in-memory rate limiter are prototype choices; production needs a shared store.
+- JWT is stored in `localStorage`; production should use an HttpOnly cookie plus CSRF protection.
+- No email verification, password reset, uploads, or messaging.
+- Match scores are recomputed on read for browse/detail/recommended; no caching.
+- The five original wireframe images were not provided; the UI follows the written requirements.
